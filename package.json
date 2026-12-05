@@ -6,6 +6,14 @@
 	"bin": {
 		"catalisator": "./migrator/bin/cli.js"
 	},
+	"files": [
+		"migrator",
+		"css",
+		"postcss",
+		"scss",
+		"docs",
+		"resources"
+	],
 	"scripts": {
 		"test": "jest",
 		"build:css": "postcss \"postcss/utils/**/*.css\" --base postcss --dir css --config postcss",
