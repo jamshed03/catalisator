@@ -230,6 +230,26 @@ Konsumenten von `catalisator` sehen davon nichts — sie importieren immer nur d
 
 ## 🤖 Doku für KI-Agents
 
+### Claude-Code-Skills: `catalisator boost`
+
+Catalisator bringt eigene [Claude-Code-Skills](https://code.claude.com/docs/en/skills) mit
+(`resources/catalisator-boost/skills/`). Ein Befehl schreibt sie in das Projekt:
+
+```bash
+npx catalisator boost          # → .claude/skills/catalisator-*
+npx catalisator boost --dry    # Testlauf, schreibt nichts
+```
+
+- Verwaltet werden nur Ordner mit Präfix `catalisator-` – andere Skills im Projekt bleiben unberührt.
+- Ist ein `catalisator-*`-Eintrag ein **Symlink**, gilt er als Override des Projekts und wird nicht
+  überschrieben.
+- Skills, die eine neuere Catalisator-Version nicht mehr liefert, werden entfernt.
+
+Nach einem Update von Catalisator erneut ausführen, z. B. als Script in der `package.json` des
+Projekts: `"boost": "catalisator boost"`.
+
+### Referenz-Dateien
+
 Für Projekte, die mit Claude Code / Cursor o. Ä. arbeiten, liegen zwei kompakte
 Referenz-Dateien im Package, die ein Agent direkt aus `node_modules` lesen kann. Sie sind nach
 **Aufgabe** getrennt, damit ein Agent nur das lädt, was er gerade braucht:
