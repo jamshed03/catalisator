@@ -1,9 +1,53 @@
+const fs = require('fs')
 const path = require('path')
 
 const ConfigService = require('../services/ConfigService')
 const FileService = require('../services/FileService')
 const MigrationAdapter = require('../adapters/MigrationAdapter')
 const TaskScanner = require('../services/TaskScanner')
+
+const ADAPTERS_DIR = path.join(__dirname, '..', 'adapters')
+
+const ADAPTER_INTERFACES = {
+	parsers: ['extensions', 'needsMigration', 'extract', 'replace'],
+	translators: ['translate'],
+	formatters: ['extension', 'variablesFile', 'formatHeader', 'formatBlock', 'formatGlobalImport'],
+}
+
+const ADAPTER_CONFIG_KEYS = {
+	parsers: 'frontend',
+	translators: 'source',
+	formatters: 'stylesheet',
+}
+
+function loadAdapter(kind, name) {
+	const dir = path.join(ADAPTERS_DIR, kind)
+	const available = fs
+		.readdirSync(dir)
+		.filter((file) => file.endsWith('.js'))
+		.map((file) => path.basename(file, '.js'))
+	const configKey = ADAPTER_CONFIG_KEYS[kind]
+
+	if (!available.includes(name)) {
+		throw new Error(
+			`Unbekannter Wert "${name}" für "${configKey}" in catalisator.config.json. Verfügbar: ${available.join(', ')}.`,
+		)
+	}
+
+	const adapter = require(path.join(dir, name))
+	const missing = ADAPTER_INTERFACES[kind].filter((key) => adapter[key] === undefined)
+
+	if (missing.length === ADAPTER_INTERFACES[kind].length) {
+		throw new Error(
+			`"${configKey}: ${name}" wird noch nicht unterstützt (${kind}/${name}.js ist noch nicht implementiert).`,
+		)
+	}
+	if (missing.length > 0) {
+		throw new Error(`Adapter ${kind}/${name}.js ist unvollständig, es fehlt: ${missing.join(', ')}.`)
+	}
+
+	return adapter
+}
 
 class MigrateCommand {
 	constructor() {
@@ -42,9 +86,9 @@ class MigrateCommand {
 		const translatorName = this.config.source || 'tailwind'
 		const formatterName = this.config.stylesheet === 'scss' ? 'scss' : 'css'
 
-		this.parser = require(`../adapters/parsers/${parserName}`)
-		this.translator = require(`../adapters/translators/${translatorName}`)
-		this.formatter = require(`../adapters/formatters/${formatterName}`)
+		this.parser = loadAdapter('parsers', parserName)
+		this.translator = loadAdapter('translators', translatorName)
+		this.formatter = loadAdapter('formatters', formatterName)
 
 		this.fileService = new FileService(this.config, this.formatter, this.translator)
 		this.adapter = new MigrationAdapter(this.config, this.parser, this.translator, this.formatter)
@@ -131,3 +175,5 @@ class MigrateCommand {
 }
 
 module.exports = MigrateCommand
+module.exports.ADAPTER_INTERFACES = ADAPTER_INTERFACES
+module.exports.loadAdapter = loadAdapter

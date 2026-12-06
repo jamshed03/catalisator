@@ -228,6 +228,79 @@ Konsumenten von `catalisator` sehen davon nichts — sie importieren immer nur d
 
 **Wichtige Einschränkung:** `@include`-Aufrufe von `media-breakpoint-up`/`-down` in `postcss/` **müssen** in `@if`/`@else`-Form implementiert sein (wie in `mixins/breakpoints.css`), nicht mit verschachtelter Variablen-Interpolation à la `$(breakpoint-$(breakpoint))` — letztere hat sich als unzuverlässig erwiesen (funktioniert nur, wenn der `@include`-Aufruf in einen Selektor verschachtelt ist, nicht auf oberster Ebene einer Datei, wie es `container.css` braucht). In `scss/` ist das kein Problem — echtes Sass unterstützt `@else if`-Ketten zuverlässig nativ.
 
+## 🔌 Plugin-API: eigene Parser, Translator und Formatter
+
+Die Migration (`npx catalisator`) läuft in drei austauschbaren Schritten. Jeder Schritt ist ein **Adapter**: ein schlichtes Objekt in einer eigenen Datei unter `migrator/lib/adapters/`. Welcher Adapter genutzt wird, steht in der `catalisator.config.json`:
+
+| Art | Ordner | Config-Key | Vorhanden |
+| --- | --- | --- | --- |
+| Parser (Framework) | `parsers/` | `frontend` (`next.js` → `react`) | `react` |
+| Translator (CSS-Quelle) | `translators/` | `source` (Standard `tailwind`) | `tailwind` |
+| Formatter (Ausgabeformat) | `formatters/` | `stylesheet` (`scss`, sonst `css`) | `scss`, `css` |
+
+Der Dateiname ist der Config-Wert: `source: "unocss"` lädt `translators/unocss.js`. Adapter werden nur aus diesen Ordnern geladen, nicht aus dem Projekt. Ein neuer Adapter kommt also als Beitrag (Fork/PR) in Catalisator selbst.
+
+Beim Start prüft Catalisator, ob der Adapter alle Pflicht-Member exportiert. Ein unbekannter Name, eine leere Datei oder ein unvollständiger Adapter bricht mit einer klaren Meldung ab (`"frontend: vue" wird noch nicht unterstützt …`). Die Pflicht-Member stehen in `ADAPTER_INTERFACES` in `migrator/lib/commands/MigrateCommand.js`.
+
+### Parser
+
+Findet die präfixierten `className`-Attribute im Markup und schreibt sie zurück.
+
+```js
+module.exports = {
+	// Dateiendungen, die beim Auto-Scan berücksichtigt werden
+	extensions: ['.tsx', '.jsx'],
+
+	// true, wenn die Datei eine Präfix-Klasse mit nicht migrierten Zusatzklassen enthält
+	needsMigration: (content, prefix, whitelist) => boolean,
+
+	// Alle Treffer; index = Position im Text (es wird rückwärts ersetzt)
+	extract: (content, prefix) => [{ fullMatch, quoteType, customClass, twClasses, index }],
+
+	// Ersetzt einen Treffer; nur Klassen aus der whitelist bleiben stehen
+	replace: (content, match, whitelist) => string,
+}
+```
+
+`customClass` ist die präfixierte Klasse (z. B. `ka-hero`), `twClasses` der Rest des Attributs, der übersetzt wird.
+
+### Translator
+
+Übersetzt die Quell-Klassen eines Treffers in CSS-Deklarationen.
+
+```js
+module.exports = {
+	// classList: "flex gap-4 p-2"; config: { whitelist, cssEntry }
+	// Rückgabe: Deklarationen als String (z. B. "display: flex;\ngap: 1rem;") oder null
+	translate: async (classList, config) => string | null,
+
+	// optional: CSS-Variablen aus der cssEntry-Datei, die in die Variablen-Datei übernommen werden
+	getGlobalVariables: (cssEntry) => ['--color-primary: #f00;'],
+}
+```
+
+### Formatter
+
+Baut aus den Deklarationen die Stylesheet-Datei und die Import-Zeilen.
+
+```js
+module.exports = {
+	extension: '.scss',              // Endung der erzeugten Dateien
+	variablesFile: '_variables.scss', // Name der Variablen-Datei in outputBase
+
+	// Kopf jeder erzeugten Datei, inkl. Import der Variablen
+	formatHeader: (fileName, relVarsPath) => string,
+
+	// Ein Regelblock: name = Präfix-Klasse, rules = Ausgabe des Translators
+	formatBlock: (name, rules) => string,
+
+	// Eine Import-Zeile für die globale Einstiegsdatei (outputEntry/cssEntry)
+	formatGlobalImport: (relImport) => string,
+}
+```
+
+Am einfachsten kopierst du einen vorhandenen Adapter derselben Art und passt ihn an: Die aufrufenden Klassen (`MigrationAdapter`, `FileService`, `TaskScanner`) übergeben die Argumente in genau dieser Reihenfolge. Ausführliche Schritte stehen im Skill `.claude/skills/add-adapter`.
+
 ## 🤖 Doku für KI-Agents
 
 ### Claude-Code-Skills: `catalisator boost`

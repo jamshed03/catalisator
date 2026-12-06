@@ -39,7 +39,7 @@ The engine runs a three-stage pipeline, wired together in `migrator/lib/commands
 
 ### Plugin/adapter system
 
-`MigrateCommand.initAdapters()` picks concrete implementations based on config and `require()`s them by name — this is the extension point for new frameworks/CSS sources/output formats:
+`MigrateCommand.initAdapters()` picks concrete implementations based on config and loads them by name through `loadAdapter(kind, name)` — this is the extension point for new frameworks/CSS sources/output formats. `loadAdapter` only accepts names that exist as files in the adapter folder (so config values can't escape it) and checks the required members listed in `ADAPTER_INTERFACES` (same file). An unknown name, an empty file or a partial adapter throws a German error message, which `migrator/bin/cli.js` prints without a stack trace before exiting with code 1. When an adapter's required members change, update `ADAPTER_INTERFACES` and the README's "Plugin-API" section together.
 
 - `migrator/lib/adapters/parsers/{react,vue}.js` — framework-specific: `extensions`, `needsMigration()`, `extract()`, `replace()`. Selected by `config.frontend` (`next.js` → `react`).
 - `migrator/lib/adapters/translators/{tailwind,bootstrap}.js` — source-CSS-specific: `translate()` (and optionally `getGlobalVariables()`). Selected by `config.source` (defaults to `tailwind`). The Tailwind translator compiles each class through PostCSS + `@tailwindcss/postcss` in isolation (`.extract-target { @apply <class>; }`) and extracts/cleans the resulting declarations, including special-casing `scale-*` and stripping `--tw-*` custom properties.
@@ -116,4 +116,4 @@ Unlike the full static `css/`/`scss/` bundles (which ship every utility class re
 
 ## Project direction
 
-`FEATURE.md` is a short checklist (in German) of what's still open. The plugin architecture itself is done; the remaining items are the Vue parser and Bootstrap translator (`vue.js`/`bootstrap.js` are currently **empty files** — selecting them crashes), a Plugin-API section in the README, and the npm release. Tick items off / remove them there as they land.
+`FEATURE.md` is a short checklist (in German) of what's still open. The plugin architecture itself is done; the remaining items include the Vue parser and Bootstrap translator (`vue.js`/`bootstrap.js` are currently **empty files** — selecting them aborts with a "wird noch nicht unterstützt" message via `loadAdapter`), the components system, the removability items, and the npm release. Tick items off / remove them there as they land.

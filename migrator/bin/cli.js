@@ -13,5 +13,12 @@ if (args[0] === 'utils') {
 	new BoostCommand().execute()
 } else {
 	const MigrateCommand = require('../lib/commands/MigrateCommand')
-	new MigrateCommand().execute()
+	let command
+	try {
+		command = new MigrateCommand()
+	} catch (err) {
+		console.error(`\n❌ ${err.message}\n`)
+		process.exit(1)
+	}
+	command.execute()
 }
