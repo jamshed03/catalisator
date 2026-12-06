@@ -1,6 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 
+const ComponentsPrefix = require('../services/ComponentsPrefix')
 const ConfigService = require('../services/ConfigService')
 const FileService = require('../services/FileService')
 const UtilsLibrary = require('../services/UtilsLibrary')
@@ -8,8 +9,6 @@ const UtilsLibrary = require('../services/UtilsLibrary')
 const SCAN_EXTENSIONS = ['.tsx', '.jsx', '.js', '.vue', '.html']
 const CLASS_ATTR_REGEX = /\bclass(?:Name)?\s*=\s*(["'`])((?:(?!\1).)*)\1/g
 const WATCH_DEBOUNCE_MS = 150
-const DEFAULT_COMPONENTS_PREFIX = 'cat'
-const PREFIX_REGEX = /^[a-zA-Z][a-zA-Z0-9-]*$/
 
 class UtilsCommand {
 	constructor() {
@@ -32,18 +31,12 @@ class UtilsCommand {
 			utilsOutputName: 'utils.generated',
 			utilsVariablesFile: null,
 			utilsBreakpointsFile: null,
-			componentsPrefix: DEFAULT_COMPONENTS_PREFIX,
+			componentsPrefix: ComponentsPrefix.DEFAULT,
 		}
 
 		this.config = ConfigService.load(defaultConfig)
 		this.config.dryRun = this.isDryRun
-
-		if (!PREFIX_REGEX.test(this.config.componentsPrefix)) {
-			console.log(
-				`⚠️ Ungültiges componentsPrefix "${this.config.componentsPrefix}" (erlaubt: Buchstaben, Ziffern, "-"). Nutze "${DEFAULT_COMPONENTS_PREFIX}".`,
-			)
-			this.config.componentsPrefix = DEFAULT_COMPONENTS_PREFIX
-		}
+		this.config.componentsPrefix = ComponentsPrefix.resolve(this.config.componentsPrefix)
 	}
 
 	get extension() {

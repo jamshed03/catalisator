@@ -8,6 +8,7 @@
 	},
 	"files": [
 		"migrator",
+		"components",
 		"css",
 		"postcss",
 		"scss",
@@ -17,7 +18,8 @@
 	"scripts": {
 		"test": "jest",
 		"build:css": "postcss \"postcss/utils/**/*.css\" --base postcss --dir css --config postcss",
-		"dev:css": "postcss \"postcss/utils/**/*.css\" --base postcss --dir css --config postcss --watch"
+		"dev:css": "postcss \"postcss/utils/**/*.css\" --base postcss --dir css --config postcss --watch",
+		"check:ts": "tsc -p ."
 	},
 	"keywords": [],
 	"author": "",
@@ -36,7 +38,8 @@
 		"postcss-functions": "^4.0.2",
 		"postcss-import": "^16.1.1",
 		"postcss-nested": "^7.0.2",
-		"tailwindcss": "^4.3.3"
+		"tailwindcss": "^4.3.3",
+		"typescript": "^7.0.2"
 	},
 	"peerDependencies": {
 		"@tailwindcss/postcss": "^4.0.0",

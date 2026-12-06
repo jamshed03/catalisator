@@ -222,6 +222,114 @@ Der Import ist optional — jedes Utility-Modul hat einen Fallback-Wert (`var(--
 
 **Wichtig zu den Breakpoint-Variablen:** CSS Custom Properties funktionieren nicht innerhalb von `@media`-Bedingungen (`@media (min-width: var(--cat-breakpoint-md))` ist ungültig — kein Browser unterstützt das). Die `@media`-Regeln in `container.css` sind deshalb weiterhin mit den literalen `em`-Werten codiert; `--cat-breakpoint-*` dient nur als Referenz, z. B. um dieselben Werte in JavaScript zu lesen (`getComputedStyle(document.documentElement).getPropertyValue('--cat-breakpoint-md')`) und mit `window.matchMedia` synchron zu halten, oder für `calc()`/`clamp()` innerhalb eines Regel-Bodies.
 
+## 🧩 Komponenten
+
+Komponenten liefern **Verhalten und Struktur, kein Design**: Position, Animation, Zustände und Barrierefreiheit. Die Optik steuerst du über CSS-Variablen mit neutralen Standardwerten. Sie bauen auf nativem HTML auf (`<dialog>`, `<details>`) und ergänzen per JS nur, was der Browser nicht kann.
+
+### `catalisator add`
+
+Komponenten werden nicht aus `node_modules` importiert, sondern als Quelltext ins Projekt kopiert. Dort gehören sie dem Projekt und werden mit committet.
+
+```bash
+npx catalisator add                        # verfügbare Komponenten anzeigen
+npx catalisator add offcanvas accordion    # kopieren
+npx catalisator add offcanvas --diff       # Unterschiede zur Version in Catalisator zeigen, nichts schreiben
+npx catalisator add offcanvas --force      # abweichende Dateien überschreiben
+npx catalisator add offcanvas --dry        # Testlauf
+```
+
+Pro Komponente entstehen `<name>.ts` und `<name>.css` in `<componentsOutputBase>/<Name>/`. Eine Datei, die im Projekt geändert wurde, überschreibt `add` nur mit `--force`.
+
+```json
+{
+	"componentsOutputBase": "./src/components",
+	"componentsPrefix": "cat"
+}
+```
+
+`componentsPrefix` (Kleinbuchstaben, Ziffern, `-`) wird beim Kopieren eingesetzt: in Attribute (`data-cat-*`), CSS-Variablen (`--cat-*`), Events (`cat:<komponente>:<event>`) und Hilfsklassen (`cat-*`). Mit `"componentsPrefix": "ae"` heißt es also `data-ae-offcanvas`. Es ist derselbe Key, den `catalisator utils` für die CSS-Variablen nutzt.
+
+Die `.ts`-Dateien kompiliert dein eigener Build (Vite, esbuild, tsc …). Sie haben keine Abhängigkeiten.
+
+### Gemeinsame API
+
+```ts
+import { Offcanvas } from './components/Offcanvas/offcanvas'
+import './components/Offcanvas/offcanvas.css' // oder per @import im Stylesheet
+
+const menu = new Offcanvas(element, { on: { open: () => {}, close: () => {} } })
+menu.open()
+menu.close()
+menu.toggle()
+menu.destroy() // Listener entfernen, z. B. wenn eine View abgebaut wird
+Offcanvas.getInstance(element)
+```
+
+- **Optionen** stehen als `data-cat-*` im Markup und lassen sich im Konstruktor überschreiben.
+- **Events** gibt es als Callback (`on`) und als DOM-Event, das bubbelt: `element.addEventListener('cat:offcanvas:open', …)`.
+- **Zweimal initialisieren** wirft einen Fehler. Vorher `destroy()` aufrufen.
+- **`prefers-reduced-motion`** schaltet alle Animationen ab.
+
+### Offcanvas
+
+Ein Panel am Bildschirmrand auf Basis von `<dialog>` und `showModal()`. Escape, Fokus-Falle, Backdrop, inerter Rest der Seite und Fokus-Rückgabe kommen vom Browser.
+
+```html
+<header>
+	<button type="button" data-cat-toggle="menu">Menü</button>
+</header>
+
+<dialog id="menu" data-cat-offcanvas data-cat-placement="top">
+	<nav>…</nav>
+	<button type="button" data-cat-toggle="menu">Schließen</button>
+</dialog>
+```
+
+| Attribut / Option | Werte | Bedeutung |
+| --- | --- | --- |
+| `data-cat-placement` / `placement` | `start` (Standard), `end`, `top`, `bottom` | `start`/`end` sind links/rechts und in RTL gespiegelt |
+| `data-cat-toggle="<id>"` | ID des Dialogs | Auslöser. Bekommt `aria-controls` und `aria-expanded` |
+| `data-cat-state` | `opening`, `open`, `closing`, `closed` | Zustand, setzt die Komponente |
+
+- **Schließen** per Escape, per Klick neben das Panel (auf den Backdrop oder in den freigelassenen Bereich), per `data-cat-toggle` im Dialog oder nativ per `<form method="dialog">`. Alle Wege außer dem nativen sind animiert.
+- **Während es offen ist,** ist der Rest der Seite inert. Ein Auslöser im Header lässt sich also nicht direkt anklicken, ein Klick darauf zählt aber als Klick daneben und schließt das Panel. So verhält sich der Burger-Button weiter wie ein Toggle.
+- **Scroll-Sperre:** Solange ein Offcanvas offen ist, trägt `<html>` die Klasse `cat-scroll-lock`.
+- **Events:** `open` und `close` feuern, wenn das Öffnen bzw. Schließen *beginnt*.
+
+| CSS-Variable | Standard | |
+| --- | --- | --- |
+| `--cat-offcanvas-offset` | `0px` | Bereich oben, den Panel und Backdrop freilassen, z. B. die Header-Höhe. Ein Menü mit `top` geht dann unter dem Header auf, der Header bleibt sichtbar |
+| `--cat-offcanvas-size` | `min(20rem, 85vw)` / `auto` | Breite (`start`/`end`) bzw. Höhe (`top`/`bottom`) |
+| `--cat-offcanvas-padding` | `1rem` | |
+| `--cat-offcanvas-bg` / `--cat-offcanvas-color` | `Canvas` / `CanvasText` | |
+| `--cat-offcanvas-backdrop` | `rgb(0 0 0 / 0.4)` | |
+| `--cat-offcanvas-duration` / `--cat-offcanvas-easing` | `300ms` / `ease` | |
+
+Die Einblend-Animation nutzt `@starting-style` (Chromium 117+, Safari 17.5+, Firefox 129+). Ältere Browser öffnen ohne Animation.
+
+### Accordion
+
+Eine Gruppe von `<details>`/`<summary>`. Öffnen, Tastatur und Screenreader sind nativ.
+
+```html
+<div data-cat-accordion data-cat-exclusive>
+	<details><summary>Frage 1</summary><p>…</p></details>
+	<details><summary>Frage 2</summary><p>…</p></details>
+</div>
+```
+
+```ts
+const faq = new Accordion(element, { on: { open: (item) => {} } })
+faq.open(0) // Index oder <details>-Element
+faq.close(item)
+faq.toggle(1)
+faq.closeAll()
+```
+
+- **Exklusiv** („nur eins offen“) über das native `name`-Attribut der `<details>`. Steht es nicht im Markup, setzt `data-cat-exclusive` bzw. `exclusive: true` einen gemeinsamen Namen. In Browsern ohne `name`-Unterstützung übernimmt die Komponente das per JS.
+- **Events:** `cat:accordion:open` und `cat:accordion:close` mit `detail: { item, accordion }`.
+- **CSS:** Pfeil (`--cat-accordion-icon-size`) und Höhen-Animation (`--cat-accordion-duration`, `--cat-accordion-easing`). Die Animation braucht `::details-content` und `interpolate-size` (Chromium 131+). Andere Browser öffnen ohne Animation.
+
 ## 🛠️ Entwicklung: Utils-Module bauen
 
 `postcss/` ist die **einzige Quelle der Wahrheit** für jedes Mixin und jede Utility-Klasse. Daraus werden zwei fertige, konsumierbare Formate abgeleitet:
@@ -366,6 +474,8 @@ Referenz-Dateien im Package, die ein Agent direkt aus `node_modules` lesen kann.
   Self-contained.
 - `node_modules/catalisator/docs/agents/migrate.md` — nur fürs einmalige Setup:
   `npx catalisator` (Tailwind-Migration) und `npx catalisator mixins`.
+- `node_modules/catalisator/docs/agents/components.md` — wenn eine Komponente (Offcanvas,
+  Accordion) eingebaut oder angepasst wird: `npx catalisator add`, Markup, API, CSS-Variablen.
 
 Verweise darauf konditional aus der `AGENTS.md` / `CLAUDE.md` deines Projekts, damit nicht bei
 jedem Task beide Dateien gelesen werden:

@@ -1,0 +1,68 @@
+/*
+ * Accordion – arrow and height animation for <details>. No design: spacing, borders and type
+ * belong to the project.
+ *
+ *   --cat-accordion-icon-size                         0.5em
+ *   --cat-accordion-duration / --cat-accordion-easing  300ms / ease
+ *
+ * The height animation needs ::details-content and interpolate-size (Chromium 131+). Other
+ * browsers open and close without animation.
+ */
+
+[data-cat-accordion] {
+	interpolate-size: allow-keywords;
+}
+
+[data-cat-accordion] > details > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5em;
+	list-style: none;
+	cursor: pointer;
+}
+
+[data-cat-accordion] > details > summary::-webkit-details-marker {
+	display: none;
+}
+
+/* Chevron, pointing down when closed and up when open. */
+[data-cat-accordion] > details > summary::after {
+	content: '';
+	flex: none;
+	inline-size: var(--cat-accordion-icon-size, 0.5em);
+	block-size: var(--cat-accordion-icon-size, 0.5em);
+	border-right: 0.125em solid currentColor;
+	border-bottom: 0.125em solid currentColor;
+	transform: translateY(-25%) rotate(45deg);
+	transition: transform var(--cat-accordion-duration, 300ms) var(--cat-accordion-easing, ease);
+}
+
+[data-cat-accordion] > details[open] > summary::after {
+	transform: translateY(25%) rotate(225deg);
+}
+
+/* Separate rules: a browser without ::details-content drops only these. */
+[data-cat-accordion] > details::details-content {
+	block-size: 0;
+	overflow: clip;
+	transition:
+		block-size var(--cat-accordion-duration, 300ms) var(--cat-accordion-easing, ease),
+		content-visibility var(--cat-accordion-duration, 300ms) allow-discrete;
+}
+
+[data-cat-accordion] > details[open]::details-content {
+	block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-cat-accordion] > details > summary::after {
+		transition-duration: 0s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-cat-accordion] > details::details-content {
+		transition-duration: 0s;
+	}
+}

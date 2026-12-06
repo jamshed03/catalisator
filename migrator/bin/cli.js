@@ -8,6 +8,9 @@ if (args[0] === 'utils') {
 } else if (args[0] === 'mixins') {
 	const MixinsCommand = require('../lib/commands/MixinsCommand')
 	new MixinsCommand().execute()
+} else if (args[0] === 'add') {
+	const AddCommand = require('../lib/commands/AddCommand')
+	new AddCommand().execute()
 } else if (args[0] === 'boost') {
 	const BoostCommand = require('../lib/commands/BoostCommand')
 	new BoostCommand().execute()

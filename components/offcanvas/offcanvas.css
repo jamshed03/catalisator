@@ -1,0 +1,155 @@
+/*
+ * Offcanvas – structure, position and animation. No design: set the custom properties to your
+ * own tokens, e.g. on :root or on the dialog.
+ *
+ *   --cat-offcanvas-size      width (start/end) or height (top/bottom)   min(20rem, 85vw) / auto
+ *   --cat-offcanvas-offset    area at the top kept free, e.g. the header height             0px
+ *   --cat-offcanvas-padding                                                                  1rem
+ *   --cat-offcanvas-bg / --cat-offcanvas-color                                Canvas / CanvasText
+ *   --cat-offcanvas-backdrop                                                     rgb(0 0 0 / 0.4)
+ *   --cat-offcanvas-duration / --cat-offcanvas-easing                                300ms / ease
+ */
+
+[data-cat-offcanvas] {
+	/* reset the <dialog> UA styles */
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	border: 0;
+	width: auto;
+	height: auto;
+	max-width: none;
+	max-height: none;
+	box-sizing: border-box;
+	padding: var(--cat-offcanvas-padding, 1rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--cat-offcanvas-bg, Canvas);
+	color: var(--cat-offcanvas-color, CanvasText);
+	transform: none;
+	clip-path: inset(0);
+	transition-property: transform, clip-path;
+	transition-duration: var(--cat-offcanvas-duration, 300ms);
+	transition-timing-function: var(--cat-offcanvas-easing, ease);
+}
+
+[data-cat-offcanvas]::backdrop {
+	inset: var(--cat-offcanvas-offset, 0px) 0 0;
+	background: var(--cat-offcanvas-backdrop, rgb(0 0 0 / 0.4));
+	opacity: 1;
+	transition: opacity var(--cat-offcanvas-duration, 300ms) var(--cat-offcanvas-easing, ease);
+}
+
+/* Placement */
+
+[data-cat-offcanvas][data-cat-placement='start'],
+[data-cat-offcanvas][data-cat-placement='end'] {
+	inset-block: var(--cat-offcanvas-offset, 0px) 0;
+	inline-size: var(--cat-offcanvas-size, min(20rem, 85vw));
+}
+
+[data-cat-offcanvas][data-cat-placement='start'] {
+	inset-inline-start: 0;
+}
+
+[data-cat-offcanvas][data-cat-placement='end'] {
+	inset-inline-end: 0;
+}
+
+[data-cat-offcanvas][data-cat-placement='top'],
+[data-cat-offcanvas][data-cat-placement='bottom'] {
+	inset-inline: 0;
+	block-size: var(--cat-offcanvas-size, auto);
+	max-block-size: calc(100dvh - var(--cat-offcanvas-offset, 0px));
+}
+
+[data-cat-offcanvas][data-cat-placement='top'] {
+	inset-block-start: var(--cat-offcanvas-offset, 0px);
+}
+
+[data-cat-offcanvas][data-cat-placement='bottom'] {
+	inset-block-end: 0;
+}
+
+/*
+ * Hidden position: entering (@starting-style) and leaving (data-cat-state="closing").
+ * `top` slides out from under the offset area: the clip-path hides the part that would cover the
+ * header, in step with the transform.
+ */
+
+[data-cat-offcanvas][data-cat-placement='start'][data-cat-state='closing'] {
+	transform: translateX(-100%);
+}
+
+[data-cat-offcanvas][data-cat-placement='end'][data-cat-state='closing'] {
+	transform: translateX(100%);
+}
+
+[data-cat-offcanvas][data-cat-placement='top'][data-cat-state='closing'] {
+	transform: translateY(-100%);
+	clip-path: inset(100% 0 0 0);
+}
+
+[data-cat-offcanvas][data-cat-placement='bottom'][data-cat-state='closing'] {
+	transform: translateY(100%);
+}
+
+[data-cat-offcanvas][data-cat-state='closing']::backdrop {
+	opacity: 0;
+}
+
+@starting-style {
+	[data-cat-offcanvas][data-cat-placement='start'][open] {
+		transform: translateX(-100%);
+	}
+
+	[data-cat-offcanvas][data-cat-placement='end'][open] {
+		transform: translateX(100%);
+	}
+
+	[data-cat-offcanvas][data-cat-placement='top'][open] {
+		transform: translateY(-100%);
+		clip-path: inset(100% 0 0 0);
+	}
+
+	[data-cat-offcanvas][data-cat-placement='bottom'][open] {
+		transform: translateY(100%);
+	}
+
+	[data-cat-offcanvas][open]::backdrop {
+		opacity: 0;
+	}
+}
+
+/* RTL: start/end swap sides. Separate rules, so a browser without :dir() keeps the ones above. */
+
+[data-cat-offcanvas][data-cat-placement='start'][data-cat-state='closing']:dir(rtl) {
+	transform: translateX(100%);
+}
+
+[data-cat-offcanvas][data-cat-placement='end'][data-cat-state='closing']:dir(rtl) {
+	transform: translateX(-100%);
+}
+
+@starting-style {
+	[data-cat-offcanvas][data-cat-placement='start'][open]:dir(rtl) {
+		transform: translateX(100%);
+	}
+
+	[data-cat-offcanvas][data-cat-placement='end'][open]:dir(rtl) {
+		transform: translateX(-100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-cat-offcanvas],
+	[data-cat-offcanvas]::backdrop {
+		transition-duration: 0s;
+	}
+}
+
+/* Set on <html> while an offcanvas is open. */
+.cat-scroll-lock {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
