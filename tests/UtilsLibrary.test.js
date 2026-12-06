@@ -42,4 +42,23 @@ describe('UtilsLibrary', () => {
 	test('does not register non-class selectors', () => {
 		expect(catalog.has('body')).toBe(false)
 	})
+
+	test('tokens() reads css/variables.css without the --cat- prefix', () => {
+		const tokens = UtilsLibrary.tokens()
+		expect(tokens).toContainEqual({ name: 'space-md', value: '1rem' })
+		expect(tokens).toContainEqual({ name: 'breakpoint-md', value: '48em' })
+		expect(tokens.every(({ name }) => !name.startsWith('-'))).toBe(true)
+	})
+
+	test('every custom property used in css/utils is defined in css/variables.css', () => {
+		const fs = require('fs')
+		const path = require('path')
+		const dir = path.join(__dirname, '..', 'css', 'utils')
+		const defined = new Set(UtilsLibrary.tokens().map(({ name }) => name))
+		for (const file of fs.readdirSync(dir)) {
+			for (const [, name] of fs.readFileSync(path.join(dir, file), 'utf8').matchAll(/var\(--cat-([\w-]+)/g)) {
+				expect(defined).toContain(name)
+			}
+		}
+	})
 })

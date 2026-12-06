@@ -4,7 +4,7 @@
 .u-row {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
-	gap: var(--u-space-md, 1rem);
+	gap: var(--cat-space-md, var(--u-space-md, 1rem));
 }
 
 @for $i from 1 to 12 {

@@ -8,6 +8,8 @@ const UtilsLibrary = require('../services/UtilsLibrary')
 const SCAN_EXTENSIONS = ['.tsx', '.jsx', '.js', '.vue', '.html']
 const CLASS_ATTR_REGEX = /\bclass(?:Name)?\s*=\s*(["'`])((?:(?!\1).)*)\1/g
 const WATCH_DEBOUNCE_MS = 150
+const DEFAULT_COMPONENTS_PREFIX = 'cat'
+const PREFIX_REGEX = /^[a-zA-Z][a-zA-Z0-9-]*$/
 
 class UtilsCommand {
 	constructor() {
@@ -28,10 +30,79 @@ class UtilsCommand {
 			utilsScanDir: './src',
 			utilsOutputBase: './src/styles',
 			utilsOutputName: 'utils.generated',
+			utilsVariablesFile: null,
+			utilsBreakpointsFile: null,
+			componentsPrefix: DEFAULT_COMPONENTS_PREFIX,
 		}
 
 		this.config = ConfigService.load(defaultConfig)
 		this.config.dryRun = this.isDryRun
+
+		if (!PREFIX_REGEX.test(this.config.componentsPrefix)) {
+			console.log(
+				`⚠️ Ungültiges componentsPrefix "${this.config.componentsPrefix}" (erlaubt: Buchstaben, Ziffern, "-"). Nutze "${DEFAULT_COMPONENTS_PREFIX}".`,
+			)
+			this.config.componentsPrefix = DEFAULT_COMPONENTS_PREFIX
+		}
+	}
+
+	get extension() {
+		return this.config.stylesheet === 'scss' ? 'scss' : 'css'
+	}
+
+	// Rewrites the library's own custom-property namespace (--cat-*) to the project's componentsPrefix.
+	applyPrefix(text) {
+		return text.replaceAll(`--${UtilsLibrary.LIBRARY_PREFIX}-`, `--${this.config.componentsPrefix}-`)
+	}
+
+	// `null` → default file in utilsOutputBase, `false` → disabled, string → that path.
+	resolveTokenPath(configured, defaultName) {
+		if (configured === false) return null
+		return path.resolve(configured || path.join(this.config.utilsOutputBase, defaultName))
+	}
+
+	buildVariables(tokens) {
+		const prefix = this.config.componentsPrefix
+		const lines = []
+		let group = null
+
+		for (const { name, value } of tokens) {
+			const tokenGroup = name.split('-')[0]
+			if (group !== null && tokenGroup !== group) lines.push('')
+			group = tokenGroup
+			lines.push(`\t--${prefix}-${name}: ${value};`)
+		}
+
+		return `:root {\n${lines.join('\n')}\n}\n`
+	}
+
+	buildBreakpoints(tokens) {
+		const breakpoints = {}
+		for (const { name, value } of tokens) {
+			const match = name.match(/^breakpoint-(.+)$/)
+			if (match) breakpoints[match[1]] = value
+		}
+		return JSON.stringify(breakpoints, null, '\t') + '\n'
+	}
+
+	// Writes the design tokens into the project once. After that the files belong to the project
+	// (values get adjusted there), so an existing file is never overwritten.
+	writeProjectTokens() {
+		const tokens = UtilsLibrary.tokens()
+		const files = [
+			[this.resolveTokenPath(this.config.utilsVariablesFile, `variables.${this.extension}`), () => this.buildVariables(tokens)],
+			[this.resolveTokenPath(this.config.utilsBreakpointsFile, 'breakpoints.json'), () => this.buildBreakpoints(tokens)],
+		]
+
+		for (const [filePath, build] of files) {
+			if (!filePath) continue
+			if (fs.existsSync(filePath)) {
+				console.log(`⏭️  Existiert bereits, bleibt unverändert: ${filePath}`)
+				continue
+			}
+			this.fileService.writeFile(filePath, build())
+			if (!this.isDryRun) console.log(`✅ Geschrieben: ${filePath}`)
+		}
 	}
 
 	scanUsedClasses(catalog) {
@@ -99,7 +170,7 @@ class UtilsCommand {
 			output += `\n\n@media ${media} {\n${body}\n}`
 		}
 
-		return output.trim() + '\n'
+		return this.applyPrefix(output.trim() + '\n')
 	}
 
 	runOnce() {
@@ -115,8 +186,7 @@ class UtilsCommand {
 		console.log(`\n🎯 ${used.size} genutzte Klasse(n) gefunden: ${[...used].join(', ')}`)
 
 		const output = this.buildOutput(catalog, used)
-		const ext = this.config.stylesheet === 'scss' ? 'scss' : 'css'
-		const outputPath = path.resolve(this.config.utilsOutputBase, `${this.config.utilsOutputName}.${ext}`)
+		const outputPath = path.resolve(this.config.utilsOutputBase, `${this.config.utilsOutputName}.${this.extension}`)
 
 		this.fileService.writeFile(outputPath, output)
 
@@ -141,6 +211,7 @@ class UtilsCommand {
 	execute() {
 		console.log(`\n=========================================\n ⚡ CATALISATOR Utils \n=========================================\n`)
 
+		this.writeProjectTokens()
 		this.runOnce()
 
 		if (this.isWatch) {

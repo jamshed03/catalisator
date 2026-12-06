@@ -35,37 +35,37 @@
 	gap: 0;
 }
 .u-gap-sm {
-	gap: var(--u-space-sm, 0.5rem);
+	gap: var(--cat-space-sm, var(--u-space-sm, 0.5rem));
 }
 .u-gap-md {
-	gap: var(--u-space-md, 1rem);
+	gap: var(--cat-space-md, var(--u-space-md, 1rem));
 }
 .u-gap-lg {
-	gap: var(--u-space-lg, 1.5rem);
+	gap: var(--cat-space-lg, var(--u-space-lg, 1.5rem));
 }
 .u-gap-x-0 {
 	column-gap: 0;
 }
 .u-gap-x-sm {
-	column-gap: var(--u-space-sm, 0.5rem);
+	column-gap: var(--cat-space-sm, var(--u-space-sm, 0.5rem));
 }
 .u-gap-x-md {
-	column-gap: var(--u-space-md, 1rem);
+	column-gap: var(--cat-space-md, var(--u-space-md, 1rem));
 }
 .u-gap-x-lg {
-	column-gap: var(--u-space-lg, 1.5rem);
+	column-gap: var(--cat-space-lg, var(--u-space-lg, 1.5rem));
 }
 .u-gap-y-0 {
 	row-gap: 0;
 }
 .u-gap-y-sm {
-	row-gap: var(--u-space-sm, 0.5rem);
+	row-gap: var(--cat-space-sm, var(--u-space-sm, 0.5rem));
 }
 .u-gap-y-md {
-	row-gap: var(--u-space-md, 1rem);
+	row-gap: var(--cat-space-md, var(--u-space-md, 1rem));
 }
 .u-gap-y-lg {
-	row-gap: var(--u-space-lg, 1.5rem);
+	row-gap: var(--cat-space-lg, var(--u-space-lg, 1.5rem));
 }
 .u-place-items-center {
 	place-items: center;

@@ -36,13 +36,40 @@ How a **specific project** wires Catalisator up (where the scanner points, where
 file lives, import order) is a project convention — check the project's own skills or guidelines
 first (e.g. `typo3-frontend-structure` in TYPO3 site packages). They win on those questions.
 
+## Principle: the project builds without Catalisator
+
+Catalisator is a **generator**, used only during development. Everything a project needs
+(used utility classes, variables, breakpoints) is generated into the project and committed. The
+project keeps building after `npm uninstall catalisator`.
+
+Concretely:
+
+- `catalisator utils` is **never** part of the build script. During template work it runs as
+  `catalisator utils --watch` (e.g. an `utils:watch` script); its output is committed.
+- No `@import 'catalisator/…'` / `@use 'catalisator/…'` anywhere in the project, including
+  the project's own mixins. Those read the generated local files (the variables file and
+  `breakpoints.json`), not `catalisator/postcss/variables.css`.
+
+**How to check it** (do this after setting Catalisator up, and when asked whether the project
+still depends on it):
+
+```bash
+grep -rn "catalisator/" <styles and templates>   # must find nothing
+npm uninstall catalisator && npm run build       # must still succeed
+npm install -D catalisator                       # restore for further work
+```
+
+Importing the static library straight from `node_modules` (the formats table below) is the
+exception: it works, but then `catalisator` must stay installed. Prefer `catalisator utils`.
+
 ## Scope — read this first
 
 Catalisator has two unrelated halves:
 
 - **The utility library** (`css/`, `scss/`, `postcss/`) and the `utils` / `mixins` commands.
-  This is what this skill covers. It is a **normal runtime dependency**: as long as any file
-  imports from it, `catalisator` stays installed.
+  This is what this skill covers. Used through `catalisator utils`, it leaves nothing behind
+  but committed files (see above). Imported directly from `node_modules`, it is a runtime
+  dependency instead.
 - **The `migrate` command** (bare `npx catalisator`) — extracts Tailwind classes out of
   `className` attributes. It has a **React/JSX parser only** (the Vue parser is an unimplemented
   stub; there is no parser for server-side templates such as Fluid, Twig or Blade). **Do not run
@@ -61,7 +88,7 @@ border, shadow or spacing (`p-4`, `m-2`); those stay in the project's own CSS.
 | `row` | 12-column raster: `u-row` (already a 12-col grid **with** gap — don't add `u-grid`) + `u-col-1..12` |
 | `flex` | `u-flex`/`u-inline-flex`, `u-flex-row/-col`, `-wrap/-nowrap`, `u-items-*`, `u-justify-*`, `u-flex-1`, `u-flex-none` |
 | `display` | `u-d-none/-block/-inline/-inline-block/-flex/-inline-flex/-grid/-inline-grid` |
-| `variables` | `--u-space-xs..2xl`, `--u-breakpoint-sm..2xl`; optional import, every class has an inline fallback |
+| `variables` | `--cat-space-xs..2xl`, `--cat-breakpoint-sm..2xl` (`cat` = `componentsPrefix`); optional import, every class has an inline fallback. The old `--u-*` names are deprecated and only honoured as a fallback |
 
 **Responsive variants** are `u-<base>-<bp>-<value>` (e.g. `u-grid-cols-md-2`, `u-col-lg-4`,
 `u-d-md-block`), mobile-first `min-width` in `em`: `sm` 40em (≈640) · `md` 48em (≈768) ·
@@ -138,6 +165,13 @@ repo root:
 | `utilsScanDir` | `./src` | the CLI's `[dir]` argument overrides it |
 | `utilsOutputBase` | `./src/styles` | a folder for global stylesheets — the output is a global default |
 | `utilsOutputName` | `utils.generated` | |
+| `utilsVariablesFile` | `null` → `<utilsOutputBase>/variables.<stylesheet>` | path for the variables file; `false` disables it |
+| `utilsBreakpointsFile` | `null` → `<utilsOutputBase>/breakpoints.json` | flat map `{ "sm": "40em", … }` for the project's own mixins; `false` disables it |
+| `componentsPrefix` | `cat` | custom-property namespace: `--cat-space-md`, or e.g. `--ae-space-md` |
+
+The variables file and `breakpoints.json` are written **only if missing**. After that they
+belong to the project: adjust values there, a later run never overwrites them. The class file
+(`utilsOutputName`) is regenerated on every run.
 
 Then import the generated file **first** in the global stylesheet entry, so the project's own
 rules win on equal specificity:
@@ -158,7 +192,8 @@ A convenient script during template work:
 
 Because output depends on markup, **regenerate whenever a template gains a new `u-*` class** —
 otherwise the class silently has no styles. A stale generated file is the single most common
-failure here. Commit the generated file so a fresh checkout builds without running the CLI.
+failure here. Commit the generated files so a fresh checkout builds without running the CLI —
+don't "fix" staleness by adding `catalisator utils` to the build script.
 
 ## `catalisator mixins` — copy the raw mixins in
 

@@ -126,11 +126,43 @@ Der Scan durchsucht `.tsx`/`.jsx`/`.js`/`.vue`/`.html`-Dateien nach `class="..."
 	"stylesheet": "scss",
 	"utilsScanDir": "./src",
 	"utilsOutputBase": "./src/styles",
-	"utilsOutputName": "utils.generated"
+	"utilsOutputName": "utils.generated",
+	"utilsVariablesFile": null,
+	"utilsBreakpointsFile": null,
+	"componentsPrefix": "cat"
 }
 ```
 
 `stylesheet` (bereits von `migrate` bekannt) entscheidet auch hier über `.css` vs. `.scss` — der Dateiinhalt ist identisch, nur die Endung unterscheidet sich. Das generierte File ist komplett statisch: entfernst du `catalisator` später, bleibt es unverändert funktionsfähig.
+
+Neben den Klassen schreibt `catalisator utils` auch die **Design-Tokens** ins Projekt:
+
+- `variables.css`/`.scss`: die Spacing- und Breakpoint-Variablen als Custom Properties (`--cat-space-md` …). Der Pfad ist über `utilsVariablesFile` einstellbar, Standard ist `<utilsOutputBase>/variables.<stylesheet>`.
+- `breakpoints.json`: die Breakpoints als flache Map (`{ "sm": "40em", "md": "48em", … }`) für eigene Mixins oder `matchMedia`. Der Pfad ist über `utilsBreakpointsFile` einstellbar, Standard ist `<utilsOutputBase>/breakpoints.json`.
+
+Mit `false` schaltest du eine der beiden Dateien ab. Beide werden **nur angelegt, wenn sie noch nicht existieren**: Danach gehören sie dem Projekt, du passt die Werte dort an, und ein erneuter Lauf überschreibt nichts. Eigene Mixins sollten diese lokalen Dateien lesen, nicht `catalisator/postcss/variables.css` aus `node_modules`.
+
+`componentsPrefix` legt den Namensraum der Custom Properties fest. Mit `"componentsPrefix": "ae"` heißen sie in den erzeugten Dateien `--ae-space-md`, auch in `utils.generated.*`.
+
+### Projekt baut ohne Catalisator
+
+Mit `catalisator utils` bleibt Catalisator ein reines Entwicklungswerkzeug. Die Regeln dafür:
+
+1. **Nicht im Build-Script aufrufen.** Erzeugt wird während der Entwicklung, z. B. mit einem eigenen Script:
+   ```json
+   "scripts": { "utils:watch": "catalisator utils --watch" }
+   ```
+2. **Ergebnis committen:** `utils.generated.*`, `variables.*` und `breakpoints.json`. Ein frischer Checkout baut dann ohne den CLI-Aufruf.
+3. **Nichts aus `node_modules/catalisator` importieren**: kein `@import 'catalisator/…'`, kein `@use 'catalisator/…'`. Das gilt auch für eigene Mixins.
+
+So prüfst du es:
+
+```bash
+grep -rn "catalisator/" src/            # darf nichts finden (Pfad anpassen)
+npm uninstall catalisator && npm run build
+```
+
+Läuft der Build durch, hängt das Projekt nicht mehr an Catalisator. Danach `npm install -D catalisator` und weiterarbeiten.
 
 ### Mixins exportieren
 
@@ -165,28 +197,30 @@ Die relative Ordnerstruktur (`mixins/` als Unterordner neben der Variablen-Datei
 
 ### Design-Tokens (`css/variables.css`)
 
-Enthält eine gemeinsame Spacing-Skala als CSS Custom Properties, die `container`/`grid`/`flex` intern nutzen (z. B. `gap`, `padding`):
+Enthält eine gemeinsame Spacing-Skala als CSS Custom Properties, die `container`/`grid`/`row` intern nutzen (z. B. `gap`, `padding`):
 
 ```css
 :root {
-	--u-space-xs: 0.25rem;
-	--u-space-sm: 0.5rem;
-	--u-space-md: 1rem;
-	--u-space-lg: 1.5rem;
-	--u-space-xl: 2rem;
-	--u-space-2xl: 3rem;
+	--cat-space-xs: 0.25rem;
+	--cat-space-sm: 0.5rem;
+	--cat-space-md: 1rem;
+	--cat-space-lg: 1.5rem;
+	--cat-space-xl: 2rem;
+	--cat-space-2xl: 3rem;
 
-	--u-breakpoint-sm: 40em;
-	--u-breakpoint-md: 48em;
-	--u-breakpoint-lg: 64em;
-	--u-breakpoint-xl: 80em;
-	--u-breakpoint-2xl: 96em;
+	--cat-breakpoint-sm: 40em;
+	--cat-breakpoint-md: 48em;
+	--cat-breakpoint-lg: 64em;
+	--cat-breakpoint-xl: 80em;
+	--cat-breakpoint-2xl: 96em;
 }
 ```
 
-Der Import ist optional — jedes Utility-Modul hat einen Fallback-Wert (`var(--u-space-md, 1rem)`), funktioniert also auch ohne `variables.css`. Importierst du sie aber, kannst du die Werte projektweit überschreiben, indem du `:root` nach dem Import erneut definierst.
+Der Import ist optional — jedes Utility-Modul hat einen Fallback-Wert (`var(--cat-space-md, var(--u-space-md, 1rem))`), funktioniert also auch ohne `variables.css`. Importierst du sie aber, kannst du die Werte projektweit überschreiben, indem du `:root` nach dem Import erneut definierst. Mit `catalisator utils` bekommst du stattdessen eine eigene Kopie im Projekt (siehe oben).
 
-**Wichtig zu den Breakpoint-Variablen:** CSS Custom Properties funktionieren nicht innerhalb von `@media`-Bedingungen (`@media (min-width: var(--u-breakpoint-md))` ist ungültig — kein Browser unterstützt das). Die `@media`-Regeln in `container.css` sind deshalb weiterhin mit den literalen `em`-Werten codiert; `--u-breakpoint-*` dient nur als Referenz, z. B. um dieselben Werte in JavaScript zu lesen (`getComputedStyle(document.documentElement).getPropertyValue('--u-breakpoint-md')`) und mit `window.matchMedia` synchron zu halten, oder für `calc()`/`clamp()` innerhalb eines Regel-Bodies.
+**Umbenennung `--u-*` → `--cat-*`:** Die Variablen hießen früher `--u-space-*`/`--u-breakpoint-*`. Die alten Namen wirken übergangsweise noch eine Version lang als Fallback: Setzt dein Projekt `--u-space-md`, nutzen die Utilities diesen Wert, solange `--cat-space-md` nicht gesetzt ist. Importierst du die neue `variables.css`, ist `--cat-space-md` gesetzt und gewinnt. Benenne eigene Überschreibungen deshalb jetzt um. Die Klassen behalten ihr `u-`-Präfix.
+
+**Wichtig zu den Breakpoint-Variablen:** CSS Custom Properties funktionieren nicht innerhalb von `@media`-Bedingungen (`@media (min-width: var(--cat-breakpoint-md))` ist ungültig — kein Browser unterstützt das). Die `@media`-Regeln in `container.css` sind deshalb weiterhin mit den literalen `em`-Werten codiert; `--cat-breakpoint-*` dient nur als Referenz, z. B. um dieselben Werte in JavaScript zu lesen (`getComputedStyle(document.documentElement).getPropertyValue('--cat-breakpoint-md')`) und mit `window.matchMedia` synchron zu halten, oder für `calc()`/`clamp()` innerhalb eines Regel-Bodies.
 
 ## 🛠️ Entwicklung: Utils-Module bauen
 
@@ -206,7 +240,7 @@ Toolchain (`postcss/postcss.config.js`): `postcss-import` (löst `@import` von P
 
 Wiederverwendbare Bausteine liegen in `postcss/` (werden per `@import` in echte Utils-Module unter `postcss/utils/` eingebunden, sind selbst kein Build-Ziel):
 
-- `variables.css` — `$space-xs/sm/md/lg/xl/2xl` (0.25/0.5/1/1.5/2/3rem, mirrors `css/variables.css`'s `--u-space-*`) und `$breakpoint-sm/md/lg/xl/2xl` (40/48/64/80/96em, mirrors `--u-breakpoint-*`)
+- `variables.css` — `$space-xs/sm/md/lg/xl/2xl` (0.25/0.5/1/1.5/2/3rem, mirrors `css/variables.css`'s `--cat-space-*`) und `$breakpoint-sm/md/lg/xl/2xl` (40/48/64/80/96em, mirrors `--cat-breakpoint-*`)
 - `mixins/breakpoints.css` — `@mixin media-breakpoint-up($breakpoint)` / `media-breakpoint-down($breakpoint)`
 - `mixins/fluid.css` — `@mixin fluid($property, $min, $max)`: explizite Min/Max-Skalierung zwischen `$fluid-min-vw` (375) und `$fluid-max-vw` (1440)
 - `mixins/rfs.css`, `mixins/shortcuts.css` — impliziter Bootstrap-RFS-Ansatz (Minimum aus `$rfs-base-value`/`$rfs-factor` abgeleitet); wird schrittweise von `fluid` abgelöst

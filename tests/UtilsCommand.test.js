@@ -28,12 +28,23 @@ const FAKE_CATALOG = new Map([
 	],
 ])
 
+const FAKE_TOKENS = [
+	{ name: 'space-sm', value: '0.5rem' },
+	{ name: 'space-md', value: '1rem' },
+	{ name: 'breakpoint-sm', value: '40em' },
+	{ name: 'breakpoint-md', value: '48em' },
+]
+
+// UtilsLibrary is auto-mocked; restore the real constant the command relies on.
+UtilsLibrary.LIBRARY_PREFIX = 'cat'
+
 describe('UtilsCommand', () => {
 	const originalArgv = process.argv
 
 	beforeEach(() => {
 		jest.clearAllMocks()
 		UtilsLibrary.build.mockReturnValue(FAKE_CATALOG)
+		UtilsLibrary.tokens.mockReturnValue(FAKE_TOKENS)
 
 		fs.existsSync.mockImplementation((p) => !p.endsWith('catalisator.config.json'))
 		fs.statSync.mockReturnValue({ isDirectory: () => false })
@@ -191,5 +202,97 @@ describe('UtilsCommand', () => {
 		const cmd = new UtilsCommand()
 
 		expect(cmd.targetDir).toBe('./custom-dir')
+	})
+
+	describe('project tokens (variables + breakpoints)', () => {
+		const withConfig = (config) => {
+			fs.readFileSync.mockImplementation((p) => {
+				if (String(p).endsWith('catalisator.config.json')) return JSON.stringify(config)
+				return '<div className="u-flex"></div>'
+			})
+		}
+		const writtenTo = (suffix) => fs.writeFileSync.mock.calls.find(([p]) => String(p).endsWith(suffix))
+
+		beforeEach(() => {
+			// config exists, token files do not yet
+			fs.existsSync.mockImplementation((p) => {
+				const s = String(p)
+				return !s.endsWith('variables.scss') && !s.endsWith('variables.css') && !s.endsWith('breakpoints.json')
+			})
+			withConfig({})
+		})
+
+		test('writes variables and breakpoints.json into utilsOutputBase with the default prefix', () => {
+			process.argv = ['node', 'cli.js', 'utils']
+			new UtilsCommand().execute()
+
+			const [varsPath, vars] = writtenTo('variables.scss')
+			expect(varsPath).toBe(path.resolve('./src/styles/variables.scss'))
+			expect(vars).toBe(':root {\n\t--cat-space-sm: 0.5rem;\n\t--cat-space-md: 1rem;\n\n\t--cat-breakpoint-sm: 40em;\n\t--cat-breakpoint-md: 48em;\n}\n')
+
+			const [bpPath, bp] = writtenTo('breakpoints.json')
+			expect(bpPath).toBe(path.resolve('./src/styles/breakpoints.json'))
+			expect(JSON.parse(bp)).toEqual({ sm: '40em', md: '48em' })
+		})
+
+		test('uses componentsPrefix and custom paths from config', () => {
+			withConfig({
+				stylesheet: 'css',
+				componentsPrefix: 'ae',
+				utilsVariablesFile: './Styles/Appends/variables.css',
+				utilsBreakpointsFile: './Styles/mixins/breakpoints.json',
+			})
+			process.argv = ['node', 'cli.js', 'utils']
+			new UtilsCommand().execute()
+
+			const [varsPath, vars] = writtenTo('variables.css')
+			expect(varsPath).toBe(path.resolve('./Styles/Appends/variables.css'))
+			expect(vars).toContain('--ae-space-md: 1rem;')
+			expect(vars).not.toContain('--cat-')
+			expect(writtenTo('breakpoints.json')[0]).toBe(path.resolve('./Styles/mixins/breakpoints.json'))
+		})
+
+		test('false disables a token file', () => {
+			withConfig({ utilsVariablesFile: false, utilsBreakpointsFile: false })
+			process.argv = ['node', 'cli.js', 'utils']
+			new UtilsCommand().execute()
+
+			expect(writtenTo('variables.scss')).toBeUndefined()
+			expect(writtenTo('breakpoints.json')).toBeUndefined()
+		})
+
+		test('never overwrites existing token files', () => {
+			fs.existsSync.mockReturnValue(true)
+			process.argv = ['node', 'cli.js', 'utils']
+			new UtilsCommand().execute()
+
+			expect(writtenTo('variables.scss')).toBeUndefined()
+			expect(writtenTo('breakpoints.json')).toBeUndefined()
+		})
+
+		test('dry run writes no token files', () => {
+			process.argv = ['node', 'cli.js', 'utils', '--dry']
+			new UtilsCommand().execute()
+
+			expect(fs.writeFileSync).not.toHaveBeenCalled()
+		})
+
+		test('generated utilities use componentsPrefix and keep the --u-* fallback', () => {
+			withConfig({ componentsPrefix: 'ae' })
+			process.argv = ['node', 'cli.js', 'utils']
+			const cmd = new UtilsCommand()
+			const catalog = new Map([['u-row', [{ media: null, decls: 'gap: var(--cat-space-md, var(--u-space-md, 1rem));' }]]])
+
+			expect(cmd.buildOutput(catalog, new Set(['u-row']))).toBe(
+				'.u-row {\n\tgap: var(--ae-space-md, var(--u-space-md, 1rem));\n}\n',
+			)
+		})
+
+		test('an invalid componentsPrefix falls back to "cat"', () => {
+			withConfig({ componentsPrefix: '--bad prefix' })
+			process.argv = ['node', 'cli.js', 'utils']
+
+			expect(new UtilsCommand().config.componentsPrefix).toBe('cat')
+		})
 	})
 })

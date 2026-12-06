@@ -5,8 +5,8 @@
 	width: 100%;
 	margin-left: auto;
 	margin-right: auto;
-	padding-left: var(--u-space-md, 1rem);
-	padding-right: var(--u-space-md, 1rem);
+	padding-left: var(--cat-space-md, var(--u-space-md, 1rem));
+	padding-right: var(--cat-space-md, var(--u-space-md, 1rem));
 }
 
 @include media-breakpoint-up(sm) {

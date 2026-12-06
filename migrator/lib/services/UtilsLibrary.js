@@ -27,6 +27,25 @@ class UtilsLibrary {
 
 		return catalog
 	}
+
+	// Design tokens from the shipped css/variables.css, without their `--cat-` prefix:
+	// [{ name: 'space-md', value: '1rem' }, { name: 'breakpoint-md', value: '48em' }, ...]
+	static tokens() {
+		const file = path.join(__dirname, '../../../css/variables.css')
+		const tokens = []
+
+		postcss.parse(fs.readFileSync(file, 'utf8')).walkDecls((decl) => {
+			const match = decl.prop.match(new RegExp(`^--${LIBRARY_PREFIX}-(.+)$`))
+			if (match) tokens.push({ name: match[1], value: decl.value })
+		})
+
+		return tokens
+	}
 }
+
+// Custom-property namespace the shipped css/ / scss/ / postcss/ files use.
+// `catalisator utils` rewrites it to the project's `componentsPrefix` in generated output.
+const LIBRARY_PREFIX = 'cat'
+UtilsLibrary.LIBRARY_PREFIX = LIBRARY_PREFIX
 
 module.exports = UtilsLibrary

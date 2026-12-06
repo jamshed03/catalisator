@@ -91,45 +91,71 @@ Konfigurierbar über `catalisator.config.json` im Projekt-Root (alle Felder opti
 	"stylesheet": "scss",
 	"utilsScanDir": "./src",
 	"utilsOutputBase": "./src/styles",
-	"utilsOutputName": "utils.generated"
+	"utilsOutputName": "utils.generated",
+	"utilsVariablesFile": null,
+	"utilsBreakpointsFile": null,
+	"componentsPrefix": "cat"
 }
 ```
 
-| Key               | Default             | Bedeutung                                                     |
-| ----------------- | ------------------- | ------------------------------------------------------------- |
-| `stylesheet`      | `"scss"`            | `.scss` vs. `.css` — nur die Endung, der Inhalt ist identisch |
-| `utilsScanDir`    | `"./src"`           | Scan-Verzeichnis; ein CLI-Argument `[dir]` hat Vorrang        |
-| `utilsOutputBase` | `"./src/styles"`    | Zielordner der generierten Datei                              |
-| `utilsOutputName` | `"utils.generated"` | Dateiname ohne Endung                                         |
+| Key                    | Default             | Bedeutung                                                                     |
+| ---------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `stylesheet`           | `"scss"`            | `.scss` vs. `.css` — nur die Endung, der Inhalt ist identisch                 |
+| `utilsScanDir`         | `"./src"`           | Scan-Verzeichnis; ein CLI-Argument `[dir]` hat Vorrang                        |
+| `utilsOutputBase`      | `"./src/styles"`    | Zielordner der generierten Datei                                              |
+| `utilsOutputName`      | `"utils.generated"` | Dateiname ohne Endung                                                         |
+| `utilsVariablesFile`   | `null`              | Pfad der Variablen-Datei; `null` = `<utilsOutputBase>/variables.<stylesheet>`, `false` = aus |
+| `utilsBreakpointsFile` | `null`              | Pfad der Breakpoint-JSON; `null` = `<utilsOutputBase>/breakpoints.json`, `false` = aus       |
+| `componentsPrefix`     | `"cat"`             | Namensraum der Custom Properties (`--cat-space-md` → z. B. `--ae-space-md`)   |
 
-Findet der Scan keine einzige Klasse, wird nichts geschrieben.
+Findet der Scan keine einzige Klasse, wird keine Klassen-Datei geschrieben.
+
+Variablen-Datei und `breakpoints.json` werden **nur angelegt, wenn sie fehlen**. Danach gehören
+sie dem Projekt: Werte dort anpassen, ein erneuter Lauf überschreibt nichts. Eigene Mixins lesen
+die Breakpoints aus dieser lokalen `breakpoints.json` (`{ "sm": "40em", "md": "48em", … }`),
+nie aus `node_modules/catalisator/…`.
+
+### Projekt baut ohne Catalisator
+
+- `npx catalisator utils` **nicht** ins Build-Script. Während der Arbeit läuft
+  `catalisator utils --watch` (z. B. als `"utils:watch"`-Script).
+- Die erzeugten Dateien (`utils.generated.*`, Variablen-Datei, `breakpoints.json`) werden
+  committet.
+- Kein `@import`/`@use` aus `catalisator/…` im Projekt.
+- Prüfen: `grep -rn "catalisator/" <styles-ordner>` findet nichts, und nach
+  `npm uninstall catalisator` läuft der Build weiter.
 
 ### Design-Tokens
 
-`css/variables.css` definiert die Spacing-Skala, die `container`/`grid`/`row` intern nutzen:
+Die Variablen-Datei (bei Variante A: `catalisator/css/variables.css`) definiert die
+Spacing-Skala, die `container`/`grid`/`row` intern nutzen. Mit `componentsPrefix: "cat"`:
 
 ```css
 :root {
-	--u-space-xs: 0.25rem;
-	--u-space-sm: 0.5rem;
-	--u-space-md: 1rem;
-	--u-space-lg: 1.5rem;
-	--u-space-xl: 2rem;
-	--u-space-2xl: 3rem;
+	--cat-space-xs: 0.25rem;
+	--cat-space-sm: 0.5rem;
+	--cat-space-md: 1rem;
+	--cat-space-lg: 1.5rem;
+	--cat-space-xl: 2rem;
+	--cat-space-2xl: 3rem;
 
-	--u-breakpoint-sm: 40em;
-	--u-breakpoint-md: 48em;
-	--u-breakpoint-lg: 64em;
-	--u-breakpoint-xl: 80em;
-	--u-breakpoint-2xl: 96em;
+	--cat-breakpoint-sm: 40em;
+	--cat-breakpoint-md: 48em;
+	--cat-breakpoint-lg: 64em;
+	--cat-breakpoint-xl: 80em;
+	--cat-breakpoint-2xl: 96em;
 }
 ```
 
 Der Import ist **optional** — jede Klasse hat einen Inline-Fallback
-(`var(--u-space-md, 1rem)`). Wird er importiert, kann man die Werte projektweit überschreiben,
-indem man `:root` danach erneut definiert.
+(`var(--cat-space-md, var(--u-space-md, 1rem))`). Wird er importiert, kann man die Werte
+projektweit überschreiben, indem man `:root` danach erneut definiert.
 
-`--u-breakpoint-*` funktioniert **nicht** in `@media`-Bedingungen (CSS erlaubt dort keine
+Die alten Namen `--u-space-*`/`--u-breakpoint-*` sind **veraltet**: Sie wirken nur noch als
+Fallback, solange `--cat-*` nicht gesetzt ist, und fallen in einer der nächsten Versionen weg.
+In neuem Code immer den `componentsPrefix`-Namen verwenden.
+
+`--cat-breakpoint-*` funktioniert **nicht** in `@media`-Bedingungen (CSS erlaubt dort keine
 Custom Properties) — die Media Queries sind mit literalen `em`-Werten codiert. Die Variablen
 sind nur für JS (`matchMedia`-Sync) und `calc()`/`clamp()` innerhalb eines Regel-Bodies da.
 
@@ -167,7 +193,7 @@ Brauchst du z. B. unterschiedliche Gaps pro Breakpoint, schreib das in eigenes C
 
 ## Modul: `row` — 12-Spalten-Raster (Bootstrap-Stil)
 
-`u-row` ist selbst schon ein Grid mit 12 Spalten und `gap: var(--u-space-md, 1rem)` — du
+`u-row` ist selbst schon ein Grid mit 12 Spalten und `gap: var(--cat-space-md, 1rem)` — du
 brauchst also **kein** zusätzliches `u-grid`/`u-grid-cols-12`.
 
 | Klasse                                       | Wirkung                                                                      |
@@ -220,7 +246,7 @@ wieder freizugeben. Eine Basis-Startspalte gilt ansonsten auf allen Breakpoints 
 
 | Klasse                                            | Wirkung                                                                                                                                           |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `u-container`                                     | 100% Breite, zentriert, `padding-inline: var(--u-space-md, 1rem)`; `max-width` wächst stufenweise mit jedem Breakpoint (40 → 48 → 64 → 80 → 96em) |
+| `u-container`                                     | 100% Breite, zentriert, `padding-inline: var(--cat-space-md, 1rem)`; `max-width` wächst stufenweise mit jedem Breakpoint (40 → 48 → 64 → 80 → 96em) |
 | `u-container-sm` / `-md` / `-lg` / `-xl` / `-2xl` | fixe `max-width` (40/48/64/80/96em), unabhängig vom Viewport                                                                                      |
 | `u-container-fluid`                               | `max-width: 100%`                                                                                                                                 |
 | `u-container-no-padding`                          | `padding-inline: 0`                                                                                                                               |
@@ -295,12 +321,12 @@ eigene Klasse:
 
 ```scss
 .teaser {
-	padding: var(--u-space-lg, 1.5rem);
+	padding: var(--cat-space-lg, 1.5rem);
 	border: 1px solid #e5e5e5;
 	border-radius: 0.5rem;
 
 	&__title {
-		margin: 0 0 var(--u-space-sm, 0.5rem);
+		margin: 0 0 var(--cat-space-sm, 0.5rem);
 		font-size: 1.25rem;
 	}
 
@@ -322,4 +348,7 @@ eigene Klasse:
    `npx catalisator utils` sie nicht.
 4. Layout über `u-*`, alles andere über eigene, projekteigene Klassen.
 5. Nach dem Hinzufügen neuer `u-*`-Klassen `npx catalisator utils` erneut ausführen (oder
-   `--watch` laufen lassen), damit die generierte Datei aktuell ist.
+   `--watch` laufen lassen), damit die generierte Datei aktuell ist. Nie ins Build-Script
+   eintragen; die generierte Datei wird committet.
+6. Spacing in eigenem CSS über `var(--<componentsPrefix>-space-*)` aus der projekteigenen
+   Variablen-Datei, nie über `--u-space-*` und nie per Import aus `catalisator/…`.
