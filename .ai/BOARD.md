@@ -8,7 +8,7 @@
 
 | ID | Typ | Titel | Prio | Epic | Status | Aufgabe | Erledigt am |
 |----|-----|-------|------|------|--------|---------|-------------|
-| CAT-1 | Umsetzung | Utility-Klassen folgen `componentsPrefix` (Standard `cat`) statt festem `u-` | Mittel | | Backlog | | |
+| CAT-1 | Umsetzung | Utility-Klassen folgen `componentsPrefix` (Standard `cat`) statt festem `u-` | Mittel | | Erledigt | | 2026-12-13 |
 
 ### CAT-1 Umsetzung: Utility-Klassen folgen `componentsPrefix` (Standard `cat`) statt festem `u-`
 

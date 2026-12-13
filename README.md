@@ -40,7 +40,7 @@ Erstelle optional eine \`catalisator.config.json\` im Hauptverzeichnis deines Pr
 
 ## 🧰 Utils-Bibliothek
 
-Zusätzlich zur Migration bringt Catalisator eine kleine, mitgelieferte Bibliothek fertiger CSS-Utility-Module (`container`, `flex`, `grid`, `row`, `display`) mit — komplett unabhängig vom Migrations-Workflow. Alle Klassen verwenden den festen Prefix `u-` (z. B. `.u-flex`, `.u-container`). Du bekommst sie in **drei Formaten**, je nachdem, was dein Projekt-Toolchain am besten passt — such dir eins aus, kein Generierungsschritt nötig:
+Zusätzlich zur Migration bringt Catalisator eine kleine, mitgelieferte Bibliothek fertiger CSS-Utility-Module (`container`, `flex`, `grid`, `row`, `display`) mit — komplett unabhängig vom Migrations-Workflow. Die Klassen heißen in der Bibliothek `cat-*` (z. B. `.cat-flex`, `.cat-container`). In der mit `catalisator utils` erzeugten Datei folgen sie `componentsPrefix` (siehe unten), bei direktem Import aus `node_modules` bleibt es bei `cat-`. Du bekommst sie in **drei Formaten**, je nachdem, was dein Projekt-Toolchain am besten passt — such dir eins aus, kein Generierungsschritt nötig:
 
 | Format | Für Projekte mit... | Enthält |
 |---|---|---|
@@ -92,18 +92,18 @@ im Gegensatz zu `font-size()`/`rfs-calc()`, das sein Minimum selbst aus `$rfs-ba
 `$fluid-max-vw` (1440) und lassen sich vor dem `@use` überschreiben.
 
 ```jsx
-<div className="u-container u-flex u-items-center">...</div>
+<div className="cat-container cat-flex cat-items-center">...</div>
 ```
 
-Für Lücken im 12er-Raster gibt es `u-col-start-N` (plus responsive Varianten und
-`u-col-start-auto`), das die Startspalte eines Elements erzwingt — damit lässt sich gezielt
+Für Lücken im 12er-Raster gibt es `cat-col-start-N` (plus responsive Varianten und
+`cat-col-start-auto`), das die Startspalte eines Elements erzwingt — damit lässt sich gezielt
 eine Rasterspalte frei lassen, was mit dem uniformen `gap` allein nicht geht:
 
 ```jsx
-<div className="u-row">
-	<div className="u-col-5">1</div>
-	<div className="u-col-3">2</div>
-	<div className="u-col-3 u-col-start-10">3</div>
+<div className="cat-row">
+	<div className="cat-col-5">1</div>
+	<div className="cat-col-3">2</div>
+	<div className="cat-col-3 cat-col-start-10">3</div>
 </div>
 ```
 
@@ -114,7 +114,7 @@ Solange du `catalisator` als Dependency installiert hast, funktionieren diese Im
 Die drei Formate oben liefern die **komplette** Bibliothek (alle Klassen, auch ungenutzte). Willst du stattdessen — wie bei Tailwind — nur die CSS für tatsächlich verwendete Klassen, aber als **statische, eigenständige Datei** (kein laufender Build nötig, `catalisator` danach entfernbar):
 
 ```bash
-npx catalisator utils [dir]     # scannt [dir] (Default: ./src) nach genutzten u-*-Klassen
+npx catalisator utils [dir]     # scannt [dir] (Default: ./src) nach genutzten cat-*-Klassen
 npx catalisator utils --dry     # Testlauf, schreibt keine Datei
 npx catalisator utils --watch   # bleibt aktiv, regeneriert bei jeder Markup-Änderung automatisch (Strg+C zum Beenden)
 ```
@@ -142,7 +142,9 @@ Neben den Klassen schreibt `catalisator utils` auch die **Design-Tokens** ins Pr
 
 Mit `false` schaltest du eine der beiden Dateien ab. Beide werden **nur angelegt, wenn sie noch nicht existieren**: Danach gehören sie dem Projekt, du passt die Werte dort an, und ein erneuter Lauf überschreibt nichts. Eigene Mixins sollten diese lokalen Dateien lesen, nicht `catalisator/postcss/variables.css` aus `node_modules`.
 
-`componentsPrefix` legt den Namensraum der Custom Properties fest. Mit `"componentsPrefix": "ae"` heißen sie in den erzeugten Dateien `--ae-space-md`, auch in `utils.generated.*`.
+`componentsPrefix` legt das Präfix der Klassen und Custom Properties fest. Mit `"componentsPrefix": "ae"` sucht `catalisator utils` nach `ae-flex`, `ae-container` … und erzeugt `.ae-flex { … }` mit `--ae-space-md`. Gibt es einen Konflikt mit anderen Klassen im Projekt, stellst du hier um und arbeitest weiter.
+
+**Umstieg von `u-`:** Bis Version 1 hießen die Klassen fest `u-*`. Bestehende Projekte setzen `"componentsPrefix": "u"`, dann bleibt das Markup unverändert. Die erzeugte Variablen-Datei einmal löschen und mit `catalisator utils` neu anlegen, damit ihre Namen (`--u-space-*`) zum Präfix passen.
 
 ### Projekt baut ohne Catalisator
 
@@ -360,7 +362,7 @@ Beispiel (`postcss/utils/container.css`):
 @import '../mixins/breakpoints.css';
 
 @include media-breakpoint-up(md) {
-	.u-container { max-width: $breakpoint-md; }
+	.cat-container { max-width: $breakpoint-md; }
 }
 ```
 
@@ -470,7 +472,7 @@ Referenz-Dateien im Package, die ein Agent direkt aus `node_modules` lesen kann.
 **Aufgabe** getrennt, damit ein Agent nur das lädt, was er gerade braucht:
 
 - `node_modules/catalisator/docs/agents/utils.md` — der Alltagsfall: vollständige
-  `u-*`-Klassenreferenz mit Beispielen **plus** `npx catalisator utils` zum Neugenerieren.
+  `cat-*`-Klassenreferenz mit Beispielen **plus** `npx catalisator utils` zum Neugenerieren.
   Self-contained.
 - `node_modules/catalisator/docs/agents/migrate.md` — nur fürs einmalige Setup:
   `npx catalisator` (Tailwind-Migration) und `npx catalisator mixins`.
@@ -483,7 +485,7 @@ jedem Task beide Dateien gelesen werden:
 ```md
 ## Styling
 
-Dieses Projekt nutzt die Catalisator-Utils-Bibliothek (`u-*`-Klassen).
+Dieses Projekt nutzt die Catalisator-Utils-Bibliothek (`cat-*`-Klassen).
 
 - Bevor du Markup schreibst oder Layout-Klassen änderst, lies
   `node_modules/catalisator/docs/agents/utils.md`.

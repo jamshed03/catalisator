@@ -1,6 +1,6 @@
 /* 640px */ /* 768px */ /* 1024px */ /* 1280px */ /* 1536px */
 
-.u-container {
+.cat-container {
 	width: 100%;
 	margin-left: auto;
 	margin-right: auto;
@@ -9,47 +9,47 @@
 }
 
 @media (min-width: 40em) {
-	.u-container {
+	.cat-container {
 		max-width: 40em;
 	} }
 @media (min-width: 48em) {
-	.u-container {
+	.cat-container {
 		max-width: 48em;
 	} }
 @media (min-width: 64em) {
-	.u-container {
+	.cat-container {
 		max-width: 64em;
 	} }
 @media (min-width: 80em) {
-	.u-container {
+	.cat-container {
 		max-width: 80em;
 	} }
 @media (min-width: 96em) {
-	.u-container {
+	.cat-container {
 		max-width: 96em;
 	} }
 
 /* Fixed variants: capped at one breakpoint regardless of viewport, unlike
-   .u-container above which grows progressively through each @media step. */
-.u-container-sm {
+   .cat-container above which grows progressively through each @media step. */
+.cat-container-sm {
 	max-width: 40em;
 }
-.u-container-md {
+.cat-container-md {
 	max-width: 48em;
 }
-.u-container-lg {
+.cat-container-lg {
 	max-width: 64em;
 }
-.u-container-xl {
+.cat-container-xl {
 	max-width: 80em;
 }
-.u-container-2xl {
+.cat-container-2xl {
 	max-width: 96em;
 }
-.u-container-fluid {
+.cat-container-fluid {
 	max-width: 100%;
 }
-.u-container-no-padding {
+.cat-container-no-padding {
 	padding-left: 0;
 	padding-right: 0;
 }

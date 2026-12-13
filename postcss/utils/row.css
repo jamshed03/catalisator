@@ -1,41 +1,41 @@
 @import '../variables.css';
 @import '../mixins/breakpoints.css';
 
-.u-row {
+.cat-row {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
 	gap: var(--cat-space-md, 1rem);
 }
 
 @for $i from 1 to 12 {
-	.u-col-$(i) {
+	.cat-col-$(i) {
 		grid-column: span $(i) / span $(i);
 	}
 }
 
 @for $i from 1 to 12 {
-	.u-col-start-$(i) {
+	.cat-col-start-$(i) {
 		grid-column-start: $(i);
 	}
 }
 
-.u-col-start-auto {
+.cat-col-start-auto {
 	grid-column-start: auto;
 }
 
 @each $bp in sm, md, lg, xl, 2xl {
 	@include media-breakpoint-up($bp) {
 		@for $i from 1 to 12 {
-			.u-col-$(bp)-$(i) {
+			.cat-col-$(bp)-$(i) {
 				grid-column: span $(i) / span $(i);
 			}
 		}
 		@for $i from 1 to 12 {
-			.u-col-start-$(bp)-$(i) {
+			.cat-col-start-$(bp)-$(i) {
 				grid-column-start: $(i);
 			}
 		}
-		.u-col-start-$(bp)-auto {
+		.cat-col-start-$(bp)-auto {
 			grid-column-start: auto;
 		}
 	}

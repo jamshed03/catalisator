@@ -8,19 +8,19 @@ const UtilsLibrary = require('../migrator/lib/services/UtilsLibrary')
 const UtilsCommand = require('../migrator/lib/commands/UtilsCommand')
 
 const FAKE_CATALOG = new Map([
-	['u-flex', [{ media: null, decls: 'display: flex;' }]],
+	['cat-flex', [{ media: null, decls: 'display: flex;' }]],
 	[
-		'u-container',
+		'cat-container',
 		[
 			{ media: null, decls: 'width: 100%;' },
 			{ media: '(min-width: 40em)', decls: 'max-width: 40em;' },
 		],
 	],
-	['u-col-md-6', [{ media: '(min-width: 48em)', decls: 'flex: 0 0 50%;' }]],
+	['cat-col-md-6', [{ media: '(min-width: 48em)', decls: 'flex: 0 0 50%;' }]],
 	// synthetic case for the merge regression: two separate declaration blocks
 	// registered under the same class name and media: null
 	[
-		'u-col-12',
+		'cat-col-12',
 		[
 			{ media: null, decls: 'width: 100%;\npadding-left: calc(var(--u-space-md, 1rem)/2);' },
 			{ media: null, decls: 'flex: 0 0 100%;\nmax-width: 100%;' },
@@ -49,7 +49,7 @@ describe('UtilsCommand', () => {
 		fs.existsSync.mockImplementation((p) => !p.endsWith('catalisator.config.json'))
 		fs.statSync.mockReturnValue({ isDirectory: () => false })
 		fs.readdirSync.mockReturnValue(['Page.jsx'])
-		fs.readFileSync.mockReturnValue('<div className="u-flex u-container not-a-util-class"></div>')
+		fs.readFileSync.mockReturnValue('<div className="cat-flex cat-container not-a-util-class"></div>')
 	})
 
 	afterEach(() => {
@@ -61,43 +61,43 @@ describe('UtilsCommand', () => {
 		const cmd = new UtilsCommand()
 		const used = cmd.scanUsedClasses(FAKE_CATALOG)
 
-		expect(used).toEqual(new Set(['u-flex', 'u-container']))
+		expect(used).toEqual(new Set(['cat-flex', 'cat-container']))
 	})
 
 	test('buildOutput groups classes by shared media condition, including a repeated selector at multiple breakpoints', () => {
 		process.argv = ['node', 'cli.js', 'utils']
 		const cmd = new UtilsCommand()
-		const output = cmd.buildOutput(FAKE_CATALOG, new Set(['u-flex', 'u-container', 'u-col-md-6']))
+		const output = cmd.buildOutput(FAKE_CATALOG, new Set(['cat-flex', 'cat-container', 'cat-col-md-6']))
 
-		expect(output).toContain('.u-flex {\n\tdisplay: flex;\n}')
-		expect(output).toContain('.u-container {\n\twidth: 100%;\n}')
-		expect(output).toMatch(/@media \(min-width: 40em\) \{\n\t\.u-container \{\n\t\tmax-width: 40em;\n\t\}\n\}/)
-		expect(output).toMatch(/@media \(min-width: 48em\) \{\n\t\.u-col-md-6 \{\n\t\tflex: 0 0 50%;\n\t\}\n\}/)
+		expect(output).toContain('.cat-flex {\n\tdisplay: flex;\n}')
+		expect(output).toContain('.cat-container {\n\twidth: 100%;\n}')
+		expect(output).toMatch(/@media \(min-width: 40em\) \{\n\t\.cat-container \{\n\t\tmax-width: 40em;\n\t\}\n\}/)
+		expect(output).toMatch(/@media \(min-width: 48em\) \{\n\t\.cat-col-md-6 \{\n\t\tflex: 0 0 50%;\n\t\}\n\}/)
 	})
 
 	test('buildOutput emits rules in library source order, not in the order the scan met them', () => {
 		const catalog = new Map([
-			['u-col-3', [{ media: null, decls: 'grid-column: span 3 / span 3;', order: 3 }]],
-			['u-col-start-10', [{ media: null, decls: 'grid-column-start: 10;', order: 20 }]],
-			['u-col-md-3', [{ media: '(min-width: 48em)', decls: 'grid-column: span 3 / span 3;', order: 40 }]],
-			['u-col-start-md-10', [{ media: '(min-width: 48em)', decls: 'grid-column-start: 10;', order: 60 }]],
+			['cat-col-3', [{ media: null, decls: 'grid-column: span 3 / span 3;', order: 3 }]],
+			['cat-col-start-10', [{ media: null, decls: 'grid-column-start: 10;', order: 20 }]],
+			['cat-col-md-3', [{ media: '(min-width: 48em)', decls: 'grid-column: span 3 / span 3;', order: 40 }]],
+			['cat-col-start-md-10', [{ media: '(min-width: 48em)', decls: 'grid-column-start: 10;', order: 60 }]],
 		])
 
 		process.argv = ['node', 'cli.js', 'utils']
 		const cmd = new UtilsCommand()
-		const output = cmd.buildOutput(catalog, new Set(['u-col-start-md-10', 'u-col-start-10', 'u-col-md-3', 'u-col-3']))
+		const output = cmd.buildOutput(catalog, new Set(['cat-col-start-md-10', 'cat-col-start-10', 'cat-col-md-3', 'cat-col-3']))
 
-		expect(output.indexOf('.u-col-3 {')).toBeLessThan(output.indexOf('.u-col-start-10 {'))
-		expect(output.indexOf('.u-col-md-3 {')).toBeLessThan(output.indexOf('.u-col-start-md-10 {'))
+		expect(output.indexOf('.cat-col-3 {')).toBeLessThan(output.indexOf('.cat-col-start-10 {'))
+		expect(output.indexOf('.cat-col-md-3 {')).toBeLessThan(output.indexOf('.cat-col-start-md-10 {'))
 	})
 
-	test('buildOutput merges multiple non-media declaration blocks for the same class into one rule (regression: row.css duplicate .u-col-12)', () => {
+	test('buildOutput merges multiple non-media declaration blocks for the same class into one rule (regression: row.css duplicate .cat-col-12)', () => {
 		process.argv = ['node', 'cli.js', 'utils']
 		const cmd = new UtilsCommand()
-		const output = cmd.buildOutput(FAKE_CATALOG, new Set(['u-col-12']))
+		const output = cmd.buildOutput(FAKE_CATALOG, new Set(['cat-col-12']))
 
-		expect(output.match(/\.u-col-12 \{/g)).toHaveLength(1)
-		expect(output).toBe('.u-col-12 {\n\twidth: 100%;\n\tpadding-left: calc(var(--u-space-md, 1rem)/2);\n\tflex: 0 0 100%;\n\tmax-width: 100%;\n}\n')
+		expect(output.match(/\.cat-col-12 \{/g)).toHaveLength(1)
+		expect(output).toBe('.cat-col-12 {\n\twidth: 100%;\n\tpadding-left: calc(var(--u-space-md, 1rem)/2);\n\tflex: 0 0 100%;\n\tmax-width: 100%;\n}\n')
 	})
 
 	test('dry run does not call writeFileSync', () => {
@@ -133,7 +133,7 @@ describe('UtilsCommand', () => {
 			if (String(p).endsWith('catalisator.config.json')) {
 				return JSON.stringify({ utilsScanDir: './app', utilsOutputBase: './app/styles' })
 			}
-			return '<div className="u-flex"></div>'
+			return '<div className="cat-flex"></div>'
 		})
 
 		process.argv = ['node', 'cli.js', 'utils']
@@ -195,7 +195,7 @@ describe('UtilsCommand', () => {
 			if (String(p).endsWith('catalisator.config.json')) {
 				return JSON.stringify({ utilsScanDir: './app' })
 			}
-			return '<div className="u-flex"></div>'
+			return '<div className="cat-flex"></div>'
 		})
 
 		process.argv = ['node', 'cli.js', 'utils', './custom-dir']
@@ -208,7 +208,7 @@ describe('UtilsCommand', () => {
 		const withConfig = (config) => {
 			fs.readFileSync.mockImplementation((p) => {
 				if (String(p).endsWith('catalisator.config.json')) return JSON.stringify(config)
-				return '<div className="u-flex"></div>'
+				return '<div className="cat-flex"></div>'
 			})
 		}
 		const writtenTo = (suffix) => fs.writeFileSync.mock.calls.find(([p]) => String(p).endsWith(suffix))
@@ -285,9 +285,44 @@ describe('UtilsCommand', () => {
 			withConfig({ componentsPrefix: 'ae' })
 			process.argv = ['node', 'cli.js', 'utils']
 			const cmd = new UtilsCommand()
-			const catalog = new Map([['u-row', [{ media: null, decls: 'gap: var(--cat-space-md, 1rem);' }]]])
+			const catalog = new Map([['cat-row', [{ media: null, decls: 'gap: var(--cat-space-md, 1rem);' }]]])
 
-			expect(cmd.buildOutput(catalog, new Set(['u-row']))).toBe('.u-row {\n\tgap: var(--ae-space-md, 1rem);\n}\n')
+			expect(cmd.buildOutput(catalog, new Set(['cat-row']))).toBe('.ae-row {\n\tgap: var(--ae-space-md, 1rem);\n}\n')
+		})
+
+		test('scanUsedClasses looks for <componentsPrefix>-* and ignores other prefixes', () => {
+			fs.readFileSync.mockImplementation((p) => {
+				if (String(p).endsWith('catalisator.config.json')) return JSON.stringify({ componentsPrefix: 'ae' })
+				return '<div class="ae-flex cat-container u-col-12 ae-unknown"></div>'
+			})
+			process.argv = ['node', 'cli.js', 'utils']
+
+			expect(new UtilsCommand().scanUsedClasses(FAKE_CATALOG)).toEqual(new Set(['cat-flex']))
+		})
+
+		test('componentsPrefix "u" keeps the former u-* class names', () => {
+			fs.readFileSync.mockImplementation((p) => {
+				if (String(p).endsWith('catalisator.config.json')) return JSON.stringify({ componentsPrefix: 'u' })
+				return '<div class="u-flex u-container"></div>'
+			})
+			process.argv = ['node', 'cli.js', 'utils']
+			const cmd = new UtilsCommand()
+			const used = cmd.scanUsedClasses(FAKE_CATALOG)
+
+			expect(used).toEqual(new Set(['cat-flex', 'cat-container']))
+			expect(cmd.buildOutput(FAKE_CATALOG, used)).toContain('.u-flex {\n\tdisplay: flex;\n}')
+		})
+
+		test('a prefix containing "-" maps classes correctly', () => {
+			fs.readFileSync.mockImplementation((p) => {
+				if (String(p).endsWith('catalisator.config.json')) return JSON.stringify({ componentsPrefix: 'my-app' })
+				return '<div class="my-app-flex"></div>'
+			})
+			process.argv = ['node', 'cli.js', 'utils']
+			const cmd = new UtilsCommand()
+			const used = cmd.scanUsedClasses(FAKE_CATALOG)
+
+			expect(cmd.buildOutput(FAKE_CATALOG, used)).toBe('.my-app-flex {\n\tdisplay: flex;\n}\n')
 		})
 
 		test('the variables file aliases the deprecated --u-space-* names to componentsPrefix, one direction only', () => {

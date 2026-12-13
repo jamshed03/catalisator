@@ -43,8 +43,8 @@ class UtilsLibrary {
 	}
 }
 
-// Custom-property namespace the shipped css/ / scss/ / postcss/ files use.
-// `catalisator utils` rewrites it to the project's `componentsPrefix` in generated output.
+// Prefix of the shipped css/ / scss/ / postcss/ files: utility classes (.cat-*) and custom properties (--cat-*).
+// `catalisator utils` rewrites both to the project's `componentsPrefix` in generated output.
 const LIBRARY_PREFIX = 'cat'
 UtilsLibrary.LIBRARY_PREFIX = LIBRARY_PREFIX
 

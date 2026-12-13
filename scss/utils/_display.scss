@@ -3,7 +3,7 @@
 $display-values: none, block, inline, inline-block, flex, inline-flex, grid, inline-grid;
 
 @each $v in $display-values {
-	.u-d-#{$v} {
+	.cat-d-#{$v} {
 		display: $v;
 	}
 }
@@ -11,7 +11,7 @@ $display-values: none, block, inline, inline-block, flex, inline-flex, grid, inl
 @each $bp in sm, md, lg, xl, 2xl {
 	@include media-breakpoint-up($bp) {
 		@each $v in $display-values {
-			.u-d-#{$bp}-#{$v} {
+			.cat-d-#{$bp}-#{$v} {
 				display: $v;
 			}
 		}

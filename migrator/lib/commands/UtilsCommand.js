@@ -44,9 +44,20 @@ class UtilsCommand {
 		return this.config.stylesheet === 'scss' ? 'scss' : 'css'
 	}
 
-	// Rewrites the library's own custom-property namespace (--cat-*) to the project's componentsPrefix.
+	// Rewrites the library's custom-property namespace (--cat-*) to the project's componentsPrefix.
 	applyPrefix(text) {
 		return text.replaceAll(`--${UtilsLibrary.LIBRARY_PREFIX}-`, `--${this.config.componentsPrefix}-`)
+	}
+
+	// Project class (e.g. ae-flex) → library class (cat-flex); null if it doesn't carry the project prefix.
+	toLibraryClass(token) {
+		const projectPrefix = `${this.config.componentsPrefix}-`
+		return token.startsWith(projectPrefix) ? `${UtilsLibrary.LIBRARY_PREFIX}-${token.slice(projectPrefix.length)}` : null
+	}
+
+	// Library class (cat-flex) → project class (ae-flex).
+	toProjectClass(name) {
+		return `${this.config.componentsPrefix}-${name.slice(UtilsLibrary.LIBRARY_PREFIX.length + 1)}`
 	}
 
 	// `null` → default file in utilsOutputBase, `false` → disabled, string → that path.
@@ -118,7 +129,8 @@ class UtilsCommand {
 			CLASS_ATTR_REGEX.lastIndex = 0
 			while ((match = CLASS_ATTR_REGEX.exec(content)) !== null) {
 				for (const token of match[2].trim().split(/\s+/)) {
-					if (catalog.has(token)) used.add(token)
+					const name = this.toLibraryClass(token)
+					if (name && catalog.has(name)) used.add(name)
 				}
 			}
 		}
@@ -156,7 +168,7 @@ class UtilsCommand {
 				.join('\n')
 		}
 
-		const renderRule = (name, declBlocks) => `.${name} {\n${indent(declBlocks.join('\n'), 1)}\n}`
+		const renderRule = (name, declBlocks) => `.${this.toProjectClass(name)} {\n${indent(declBlocks.join('\n'), 1)}\n}`
 
 		let output = [...topLevel]
 			.sort(byRank(''))
@@ -180,11 +192,11 @@ class UtilsCommand {
 		const used = this.scanUsedClasses(catalog)
 
 		if (used.size === 0) {
-			console.log('\n✨ No used utility classes found.')
+			console.log(`\n✨ No used utility classes found (looking for "${this.config.componentsPrefix}-*").`)
 			return
 		}
 
-		console.log(`\n🎯 Found ${used.size} used class(es): ${[...used].join(', ')}`)
+		console.log(`\n🎯 Found ${used.size} used class(es): ${[...used].map((name) => this.toProjectClass(name)).join(', ')}`)
 
 		const output = this.buildOutput(catalog, used)
 		const outputPath = path.resolve(this.config.utilsOutputBase, `${this.config.utilsOutputName}.${this.extension}`)

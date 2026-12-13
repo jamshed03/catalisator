@@ -6,8 +6,7 @@ Stand: 2026-12-05. Die Plugin-Architektur (Scan → Translate → Format, `migra
 
 - **Generator, keine Laufzeit-Abhängigkeit.** Catalisator wird nur während der Entwicklung genutzt. Alles, was ein Projekt braucht (Utilities, Variablen, Breakpoints, Komponenten), wird ins Projekt erzeugt und dort committet. Das Projekt baut und läuft weiter, wenn Catalisator entfernt wird.
 - **Präfixe nach Rolle, pro Projekt einstellbar** in `catalisator.config.json`:
-  - `utilsPrefix` (Standard `u-`): nur Utility-Klassen, z.B. `u-flex`, `u-container`.
-  - `componentsPrefix` (Standard `cat`): alles andere – Attribute `data-cat-*`, CSS-Variablen `--cat-*`, Events `cat:<komponente>:<event>`, Hilfsklassen `cat-*`. Ein Projekt kann z.B. `ae` wählen (`data-ae-offcanvas`).
+  - `componentsPrefix` (Standard `cat`) für alles: Utility-Klassen `cat-flex`, Attribute `data-cat-*`, CSS-Variablen `--cat-*`, Events `cat:<komponente>:<event>`, Hilfsklassen `cat-*`. Ein Projekt kann z.B. `ae` wählen (`data-ae-offcanvas`).
   - Keine einfachen Namen ohne Präfix (`data-offcanvas`, `data-toggle`): die nutzen bereits Foundation, UIkit und diverse Plugins.
 - **API wie Swiper:** `new Offcanvas(el, options)`, Methoden (`open()`, `close()`, `toggle()`), `destroy()`, Events über `on: { … }` bzw. DOM-Events, CSS separat importiert, Optik über CSS-Variablen. Module nur, wo sie sich lohnen (z.B. Floating UI).
 - **Attribute statt Klassen:** Komponenten nutzen nur Attribute; Klassen bleiben dem Projekt (Optik).

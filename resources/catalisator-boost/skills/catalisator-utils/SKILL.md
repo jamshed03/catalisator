@@ -1,6 +1,6 @@
 ---
 name: catalisator-utils
-description: How to use the Catalisator CSS utility library in a project - which u-* utilities exist, which of the three distribution formats to import, and the utils/mixins CLI commands plus their config keys. Use whenever adding layout utility classes to templates or markup, replacing Bootstrap's grid/breakpoints, or wiring the generated utils stylesheet into a build. The migrate command (Tailwind classes out of React/JSX) is out of scope here.
+description: How to use the Catalisator CSS utility library in a project - which cat-* utilities exist, which of the three distribution formats to import, and the utils/mixins CLI commands plus their config keys. Use whenever adding layout utility classes to templates or markup, replacing Bootstrap's grid/breakpoints, or wiring the generated utils stylesheet into a build. The migrate command (Tailwind classes out of React/JSX) is out of scope here.
 ---
 
 # Catalisator utilities
@@ -25,7 +25,7 @@ the complete class list. They ship with the same dependency:
 
 | File | Covers |
 |---|---|
-| `node_modules/catalisator/docs/agents/utils.md` | the full `u-*` class reference and `npx catalisator utils`. Self-contained for markup work. |
+| `node_modules/catalisator/docs/agents/utils.md` | the full `cat-*` class reference and `npx catalisator utils`. Self-contained for markup work. |
 | `node_modules/catalisator/docs/agents/migrate.md` | the one-time migration setup and `npx catalisator mixins`. Not needed for markup. |
 
 **Read `utils.md` before writing utility classes into a template.** The overview below is
@@ -77,25 +77,26 @@ Catalisator has two unrelated halves:
 
 ## The utilities — orientation
 
-Fixed `u-` prefix, not configurable, and deliberately unrelated to the project's own (e.g.
+Class prefix = `componentsPrefix` (default `cat`; examples below use `cat-`). Read it from
+`catalisator.config.json` before writing classes — e.g. `"u"` means `u-flex`. Deliberately unrelated to the project's own (e.g.
 BEM-prefixed) component classes. Layout only — there are **no** utilities for color, typography,
 border, shadow or spacing (`p-4`, `m-2`); those stay in the project's own CSS.
 
 | Module | What it gives you |
 |---|---|
-| `container` | centred content width: `u-container` (+ `-sm/-md/-lg/-xl/-2xl`, `-fluid`, `-no-padding`) |
-| `grid` | `u-grid`, `u-grid-cols-1..12`, `u-col-span-*`, `u-row-span-*`, `u-place-items-center`, **and all `u-gap-*`** |
-| `row` | 12-column raster: `u-row` (already a 12-col grid **with** gap — don't add `u-grid`) + `u-col-1..12` |
-| `flex` | `u-flex`/`u-inline-flex`, `u-flex-row/-col`, `-wrap/-nowrap`, `u-items-*`, `u-justify-*`, `u-flex-1`, `u-flex-none` |
-| `display` | `u-d-none/-block/-inline/-inline-block/-flex/-inline-flex/-grid/-inline-grid` |
+| `container` | centred content width: `cat-container` (+ `-sm/-md/-lg/-xl/-2xl`, `-fluid`, `-no-padding`) |
+| `grid` | `cat-grid`, `cat-grid-cols-1..12`, `cat-col-span-*`, `cat-row-span-*`, `cat-place-items-center`, **and all `cat-gap-*`** |
+| `row` | 12-column raster: `cat-row` (already a 12-col grid **with** gap — don't add `cat-grid`) + `cat-col-1..12` |
+| `flex` | `cat-flex`/`cat-inline-flex`, `cat-flex-row/-col`, `-wrap/-nowrap`, `cat-items-*`, `cat-justify-*`, `cat-flex-1`, `cat-flex-none` |
+| `display` | `cat-d-none/-block/-inline/-inline-block/-flex/-inline-flex/-grid/-inline-grid` |
 | `variables` | `--cat-space-xs..2xl`, `--cat-breakpoint-sm..2xl` (`cat` = `componentsPrefix`); optional import, every class has an inline fallback. **Deprecated:** `--u-space-*` is defined as a one-way alias (`--u-space-md: var(--cat-space-md)`) for one more version, so CSS that *reads* it keeps working. To *override* a value, always set the new name — overriding `--u-space-*` doesn't reach the utilities. Never write `--u-space-*` in new code |
 
-**Responsive variants** are `u-<base>-<bp>-<value>` (e.g. `u-grid-cols-md-2`, `u-col-lg-4`,
-`u-d-md-block`), mobile-first `min-width` in `em`: `sm` 40em (≈640) · `md` 48em (≈768) ·
+**Responsive variants** are `cat-<base>-<bp>-<value>` (e.g. `cat-grid-cols-md-2`, `cat-col-lg-4`,
+`cat-d-md-block`), mobile-first `min-width` in `em`: `sm` 40em (≈640) · `md` 48em (≈768) ·
 `lg` 64em (≈1024) · `xl` 80em (≈1280) · `2xl` 96em (≈1536).
 
-They exist **only** for `grid-cols`, `col-span`, `col` and `display`. Not for `u-gap-*`,
-`u-grid`, `u-row-span-*` or anything in `flex` — `u-gap-md-lg` does not exist. Need a different
+They exist **only** for `grid-cols`, `col-span`, `col` and `display`. Not for `cat-gap-*`,
+`cat-grid`, `cat-row-span-*` or anything in `flex` — `cat-gap-md-lg` does not exist. Need a different
 gap per breakpoint? Write it in the element's own CSS.
 
 If the project has its own breakpoint mixins, keep them on this same scale — one system, so `md`
@@ -142,7 +143,7 @@ npx catalisator utils --watch    # regenerate on markup change (fs.watch, deboun
 ```
 
 Scans `.tsx .jsx .js .vue .html` for `class="…"` / `className="…"`, intersects against the
-library catalog, and writes one file containing exactly the used `u-*` classes **including all
+library catalog, and writes one file containing exactly the used `cat-*` classes **including all
 their responsive `@media` variants**.
 
 Server-side templates with an `.html` extension (e.g. TYPO3 Fluid) are scanned; other template
@@ -167,7 +168,7 @@ repo root:
 | `utilsOutputName` | `utils.generated` | |
 | `utilsVariablesFile` | `null` → `<utilsOutputBase>/variables.<stylesheet>` | path for the variables file; `false` disables it |
 | `utilsBreakpointsFile` | `null` → `<utilsOutputBase>/breakpoints.json` | flat map `{ "sm": "40em", … }` for the project's own mixins; `false` disables it |
-| `componentsPrefix` | `cat` | custom-property namespace: `--cat-space-md`, or e.g. `--ae-space-md` |
+| `componentsPrefix` | `cat` | prefix of classes and custom properties: `cat-flex`, `--cat-space-md`, or e.g. `ae-flex`, `--ae-space-md` |
 
 The variables file and `breakpoints.json` are written **only if missing**. After that they
 belong to the project: adjust values there, a later run never overwrites them. The class file
@@ -190,7 +191,7 @@ A convenient script during template work:
 "scripts": { "utils:watch": "catalisator utils --watch" }
 ```
 
-Because output depends on markup, **regenerate whenever a template gains a new `u-*` class** —
+Because output depends on markup, **regenerate whenever a template gains a new `cat-*` class** —
 otherwise the class silently has no styles. A stale generated file is the single most common
 failure here. Commit the generated files so a fresh checkout builds without running the CLI —
 don't "fix" staleness by adding `catalisator utils` to the build script.

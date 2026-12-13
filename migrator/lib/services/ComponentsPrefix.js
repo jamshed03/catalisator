@@ -1,4 +1,4 @@
-// `componentsPrefix` names everything Catalisator generates into a project apart from utility classes:
+// `componentsPrefix` names everything Catalisator generates into a project: utility classes (cat-flex),
 // attributes (data-cat-*), custom properties (--cat-*), events (cat:<component>:<event>), helper classes (cat-*).
 // Lowercase only: HTML attribute names are case-insensitive, custom properties are not.
 const DEFAULT = 'cat'

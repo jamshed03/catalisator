@@ -1,89 +1,89 @@
 @import '../variables.css';
 @import '../mixins/breakpoints.css';
 
-.u-grid {
+.cat-grid {
 	display: grid;
 }
 
 @for $i from 1 to 12 {
-	.u-grid-cols-$(i) {
+	.cat-grid-cols-$(i) {
 		grid-template-columns: repeat($(i), minmax(0, 1fr));
 	}
 }
 
 @for $i from 1 to 12 {
-	.u-col-span-$(i) {
+	.cat-col-span-$(i) {
 		grid-column: span $(i) / span $(i);
 	}
 }
 
-.u-col-span-full {
+.cat-col-span-full {
 	grid-column: 1 / -1;
 }
 
 @for $i from 1 to 6 {
-	.u-row-span-$(i) {
+	.cat-row-span-$(i) {
 		grid-row: span $(i) / span $(i);
 	}
 }
 
-.u-row-span-full {
+.cat-row-span-full {
 	grid-row: 1 / -1;
 }
 
-.u-gap-0 {
+.cat-gap-0 {
 	gap: 0;
 }
-.u-gap-sm {
+.cat-gap-sm {
 	gap: var(--cat-space-sm, 0.5rem);
 }
-.u-gap-md {
+.cat-gap-md {
 	gap: var(--cat-space-md, 1rem);
 }
-.u-gap-lg {
+.cat-gap-lg {
 	gap: var(--cat-space-lg, 1.5rem);
 }
-.u-gap-x-0 {
+.cat-gap-x-0 {
 	column-gap: 0;
 }
-.u-gap-x-sm {
+.cat-gap-x-sm {
 	column-gap: var(--cat-space-sm, 0.5rem);
 }
-.u-gap-x-md {
+.cat-gap-x-md {
 	column-gap: var(--cat-space-md, 1rem);
 }
-.u-gap-x-lg {
+.cat-gap-x-lg {
 	column-gap: var(--cat-space-lg, 1.5rem);
 }
-.u-gap-y-0 {
+.cat-gap-y-0 {
 	row-gap: 0;
 }
-.u-gap-y-sm {
+.cat-gap-y-sm {
 	row-gap: var(--cat-space-sm, 0.5rem);
 }
-.u-gap-y-md {
+.cat-gap-y-md {
 	row-gap: var(--cat-space-md, 1rem);
 }
-.u-gap-y-lg {
+.cat-gap-y-lg {
 	row-gap: var(--cat-space-lg, 1.5rem);
 }
-.u-place-items-center {
+.cat-place-items-center {
 	place-items: center;
 }
 
 @each $bp in sm, md, lg, xl, 2xl {
 	@include media-breakpoint-up($bp) {
 		@for $i from 1 to 12 {
-			.u-grid-cols-$(bp)-$(i) {
+			.cat-grid-cols-$(bp)-$(i) {
 				grid-template-columns: repeat($(i), minmax(0, 1fr));
 			}
 		}
 		@for $i from 1 to 12 {
-			.u-col-span-$(bp)-$(i) {
+			.cat-col-span-$(bp)-$(i) {
 				grid-column: span $(i) / span $(i);
 			}
 		}
-		.u-col-span-$(bp)-full {
+		.cat-col-span-$(bp)-full {
 			grid-column: 1 / -1;
 		}
 	}

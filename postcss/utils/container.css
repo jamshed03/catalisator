@@ -1,7 +1,7 @@
 @import '../variables.css';
 @import '../mixins/breakpoints.css';
 
-.u-container {
+.cat-container {
 	width: 100%;
 	margin-left: auto;
 	margin-right: auto;
@@ -10,52 +10,52 @@
 }
 
 @include media-breakpoint-up(sm) {
-	.u-container {
+	.cat-container {
 		max-width: $breakpoint-sm;
 	}
 }
 @include media-breakpoint-up(md) {
-	.u-container {
+	.cat-container {
 		max-width: $breakpoint-md;
 	}
 }
 @include media-breakpoint-up(lg) {
-	.u-container {
+	.cat-container {
 		max-width: $breakpoint-lg;
 	}
 }
 @include media-breakpoint-up(xl) {
-	.u-container {
+	.cat-container {
 		max-width: $breakpoint-xl;
 	}
 }
 @include media-breakpoint-up(2xl) {
-	.u-container {
+	.cat-container {
 		max-width: $breakpoint-2xl;
 	}
 }
 
 /* Fixed variants: capped at one breakpoint regardless of viewport, unlike
-   .u-container above which grows progressively through each @media step. */
-.u-container-sm {
+   .cat-container above which grows progressively through each @media step. */
+.cat-container-sm {
 	max-width: $breakpoint-sm;
 }
-.u-container-md {
+.cat-container-md {
 	max-width: $breakpoint-md;
 }
-.u-container-lg {
+.cat-container-lg {
 	max-width: $breakpoint-lg;
 }
-.u-container-xl {
+.cat-container-xl {
 	max-width: $breakpoint-xl;
 }
-.u-container-2xl {
+.cat-container-2xl {
 	max-width: $breakpoint-2xl;
 }
-.u-container-fluid {
+.cat-container-fluid {
 	max-width: 100%;
 }
-.u-container-no-padding {
+.cat-container-no-padding {
 	padding-left: 0;
 	padding-right: 0;
 }

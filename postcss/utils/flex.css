@@ -1,45 +1,45 @@
-.u-flex {
+.cat-flex {
 	display: flex;
 }
-.u-inline-flex {
+.cat-inline-flex {
 	display: inline-flex;
 }
-.u-flex-row {
+.cat-flex-row {
 	flex-direction: row;
 }
-.u-flex-col {
+.cat-flex-col {
 	flex-direction: column;
 }
-.u-flex-wrap {
+.cat-flex-wrap {
 	flex-wrap: wrap;
 }
-.u-flex-nowrap {
+.cat-flex-nowrap {
 	flex-wrap: nowrap;
 }
-.u-items-start {
+.cat-items-start {
 	align-items: flex-start;
 }
-.u-items-center {
+.cat-items-center {
 	align-items: center;
 }
-.u-items-end {
+.cat-items-end {
 	align-items: flex-end;
 }
-.u-justify-start {
+.cat-justify-start {
 	justify-content: flex-start;
 }
-.u-justify-center {
+.cat-justify-center {
 	justify-content: center;
 }
-.u-justify-end {
+.cat-justify-end {
 	justify-content: flex-end;
 }
-.u-justify-between {
+.cat-justify-between {
 	justify-content: space-between;
 }
-.u-flex-1 {
+.cat-flex-1 {
 	flex: 1 1 0%;
 }
-.u-flex-none {
+.cat-flex-none {
 	flex: none;
 }
