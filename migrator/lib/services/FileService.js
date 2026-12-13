@@ -38,7 +38,7 @@ class FileService {
 
 	writeFile(filePath, content) {
 		if (this.dryRun) {
-			console.log(`  [DRY RUN] 🛑 Würde speichern: ${path.basename(filePath)}`)
+			console.log(`  [DRY RUN] 🛑 Would write: ${path.basename(filePath)}`)
 			return
 		}
 		const dir = path.dirname(filePath)

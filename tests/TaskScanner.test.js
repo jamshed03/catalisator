@@ -11,12 +11,12 @@ describe('TaskScanner', () => {
 		scanner = new TaskScanner(mockConfig, mockFileService, mockParser)
 	})
 
-	test('getCategory() sollte "layouts" für layout-Dateien zurückgeben', () => {
+	test('getCategory() returns "layouts" for layout files', () => {
 		const result = scanner.getCategory('/app/components/layout.tsx')
 		expect(result).toBe('layouts')
 	})
 
-	test('getCategory() sollte "pages" für Dateien im /app/ Ordner zurückgeben', () => {
+	test('getCategory() returns "pages" for files in /app/', () => {
 		const result = scanner.getCategory('/app/dashboard/index.tsx')
 		expect(result).toBe('pages')
 	})

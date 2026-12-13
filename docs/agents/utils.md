@@ -148,12 +148,14 @@ Spacing-Skala, die `container`/`grid`/`row` intern nutzen. Mit `componentsPrefix
 ```
 
 Der Import ist **optional** — jede Klasse hat einen Inline-Fallback
-(`var(--cat-space-md, var(--u-space-md, 1rem))`). Wird er importiert, kann man die Werte
-projektweit überschreiben, indem man `:root` danach erneut definiert.
+(`var(--cat-space-md, 1rem)`). Wird er importiert, kann man die Werte projektweit
+überschreiben, indem man `:root` danach erneut definiert.
 
-Die alten Namen `--u-space-*`/`--u-breakpoint-*` sind **veraltet**: Sie wirken nur noch als
-Fallback, solange `--cat-*` nicht gesetzt ist, und fallen in einer der nächsten Versionen weg.
-In neuem Code immer den `componentsPrefix`-Namen verwenden.
+**Veraltet: `--u-space-*`.** Die Variablen-Datei definiert die alten Namen eine Version lang
+als Alias (`--u-space-md: var(--cat-space-md);`), damit CSS, das sie liest, weiter funktioniert.
+Der Alias wirkt nur in diese Richtung: **Überschreiben immer über den neuen Namen**
+(`--<componentsPrefix>-space-*`), eine Überschreibung von `--u-space-*` erreicht die Utilities
+nicht. In neuem Code nie `--u-space-*` verwenden. Für `--u-breakpoint-*` gibt es keinen Alias.
 
 `--cat-breakpoint-*` funktioniert **nicht** in `@media`-Bedingungen (CSS erlaubt dort keine
 Custom Properties) — die Media Queries sind mit literalen `em`-Werten codiert. Die Variablen

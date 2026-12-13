@@ -12,19 +12,19 @@ describe('MigrateCommand loadAdapter()', () => {
 	})
 
 	test('rejects an empty (not yet implemented) parser with a clear message', () => {
-		expect(() => loadAdapter('parsers', 'vue')).toThrow('"frontend: vue" wird noch nicht unterstützt')
+		expect(() => loadAdapter('parsers', 'vue')).toThrow('"frontend: vue" is not supported yet')
 	})
 
 	test('rejects an empty (not yet implemented) translator with a clear message', () => {
-		expect(() => loadAdapter('translators', 'bootstrap')).toThrow('"source: bootstrap" wird noch nicht unterstützt')
+		expect(() => loadAdapter('translators', 'bootstrap')).toThrow('"source: bootstrap" is not supported yet')
 	})
 
 	test('rejects unknown adapter names and lists the available ones', () => {
-		expect(() => loadAdapter('translators', 'unocss')).toThrow(/Unbekannter Wert "unocss" für "source".*tailwind/)
+		expect(() => loadAdapter('translators', 'unocss')).toThrow(/Unknown value "unocss" for "source".*tailwind/)
 	})
 
 	test('does not resolve names outside the adapter folder', () => {
-		expect(() => loadAdapter('parsers', '../MigrationAdapter')).toThrow('Unbekannter Wert')
+		expect(() => loadAdapter('parsers', '../MigrationAdapter')).toThrow('Unknown value')
 	})
 
 	test('reports missing members of a partially implemented adapter', () => {
@@ -33,7 +33,7 @@ describe('MigrateCommand loadAdapter()', () => {
 		fs.writeFileSync(file, "module.exports = { extension: '.x', variablesFile: 'v.x', formatBlock: () => '' }\n")
 		try {
 			expect(() => loadAdapter('formatters', '__partial_test')).toThrow(
-				'es fehlt: formatHeader, formatGlobalImport',
+				'missing: formatHeader, formatGlobalImport',
 			)
 		} finally {
 			fs.unlinkSync(file)

@@ -1,18 +1,3 @@
-/**
- * Accordion – a group of <details>/<summary> elements.
- *
- * Opening, closing, keyboard and screen-reader support are native. Exclusivity ("only one open")
- * comes from the native `name` attribute; this class adds it on request, emulates it in browsers
- * without support, and turns the native `toggle` events into open/close events.
- *
- *   <div data-cat-accordion data-cat-exclusive>
- *     <details><summary>Frage 1</summary><p>…</p></details>
- *     <details><summary>Frage 2</summary><p>…</p></details>
- *   </div>
- *
- *   const faq = new Accordion(document.querySelector('[data-cat-accordion]')!)
- */
-
 const PREFIX = 'cat'
 const NAME = 'accordion'
 
@@ -44,10 +29,10 @@ export class Accordion {
 
 	constructor(element: Element, options: AccordionOptions = {}) {
 		if (!(element instanceof HTMLElement)) {
-			throw new TypeError('Accordion: ungültiges Element.')
+			throw new TypeError('Accordion: invalid element.')
 		}
 		if (instances.has(element)) {
-			throw new Error('Accordion: das Element ist bereits initialisiert – erst destroy() aufrufen.')
+			throw new Error('Accordion: the element is already initialized, call destroy() first.')
 		}
 
 		this.element = element
@@ -64,11 +49,9 @@ export class Accordion {
 			}
 		}
 
-		// `toggle` does not bubble – listen in the capture phase.
 		element.addEventListener('toggle', this.onToggle, { capture: true, signal: this.abort.signal })
 	}
 
-	/** The direct <details> children. */
 	get items(): HTMLDetailsElement[] {
 		return Array.from(this.element.querySelectorAll<HTMLDetailsElement>(':scope > details'))
 	}
@@ -117,7 +100,6 @@ export class Accordion {
 		if (!(item instanceof HTMLDetailsElement) || item.parentElement !== this.element) return
 
 		if (item.open) {
-			// Older browsers ignore `name` on <details>: close the siblings ourselves.
 			const name = item.getAttribute('name')
 			if (!supportsName && name) {
 				for (const other of this.items) {

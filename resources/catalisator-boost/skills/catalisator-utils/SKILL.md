@@ -88,7 +88,7 @@ border, shadow or spacing (`p-4`, `m-2`); those stay in the project's own CSS.
 | `row` | 12-column raster: `u-row` (already a 12-col grid **with** gap — don't add `u-grid`) + `u-col-1..12` |
 | `flex` | `u-flex`/`u-inline-flex`, `u-flex-row/-col`, `-wrap/-nowrap`, `u-items-*`, `u-justify-*`, `u-flex-1`, `u-flex-none` |
 | `display` | `u-d-none/-block/-inline/-inline-block/-flex/-inline-flex/-grid/-inline-grid` |
-| `variables` | `--cat-space-xs..2xl`, `--cat-breakpoint-sm..2xl` (`cat` = `componentsPrefix`); optional import, every class has an inline fallback. The old `--u-*` names are deprecated and only honoured as a fallback |
+| `variables` | `--cat-space-xs..2xl`, `--cat-breakpoint-sm..2xl` (`cat` = `componentsPrefix`); optional import, every class has an inline fallback. **Deprecated:** `--u-space-*` is defined as a one-way alias (`--u-space-md: var(--cat-space-md)`) for one more version, so CSS that *reads* it keeps working. To *override* a value, always set the new name — overriding `--u-space-*` doesn't reach the utilities. Never write `--u-space-*` in new code |
 
 **Responsive variants** are `u-<base>-<bp>-<value>` (e.g. `u-grid-cols-md-2`, `u-col-lg-4`,
 `u-d-md-block`), mobile-first `min-width` in `em`: `sm` 40em (≈640) · `md` 48em (≈768) ·

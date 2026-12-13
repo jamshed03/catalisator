@@ -1,18 +1,3 @@
-/**
- * Offcanvas – a panel at the edge of the viewport, based on <dialog> + showModal().
- *
- * The browser provides Escape, the focus trap, the backdrop, the inert rest of the page and focus
- * return. This class adds what it can't do: placement, an animated close, closing on backdrop click,
- * the scroll lock, the triggers' ARIA state and events.
- *
- *   <button type="button" data-cat-toggle="menu">Menü</button>
- *   <dialog id="menu" data-cat-offcanvas data-cat-placement="start">…</dialog>
- *
- *   const menu = new Offcanvas(document.getElementById('menu')!, { on: { open: () => {} } })
- *
- * A data-cat-toggle inside the dialog closes it (outside triggers are inert while it is open).
- */
-
 const PREFIX = 'cat'
 const NAME = 'offcanvas'
 
@@ -23,7 +8,7 @@ export type OffcanvasEvent = 'open' | 'close'
 export interface OffcanvasOptions {
 	/** Overrides data-cat-placement from the markup. Default: `start`. */
 	placement?: OffcanvasPlacement
-	/** Callbacks, fired when opening resp. closing starts. Also dispatched as DOM events `cat:offcanvas:open|close`. */
+	/** Fired when opening resp. closing starts. Also dispatched as DOM events `cat:offcanvas:open|close`. */
 	on?: Partial<Record<OffcanvasEvent, (offcanvas: Offcanvas) => void>>
 }
 
@@ -34,7 +19,6 @@ const attr = (name: string): string => `data-${PREFIX}-${name}`
 const instances = new WeakMap<HTMLDialogElement, Offcanvas>()
 let scrollLocks = 0
 
-/** Longest `transition-duration + transition-delay` of an element, in ms. */
 function transitionTime(element: Element): number {
 	const style = getComputedStyle(element)
 	const toMs = (value: string): number[] =>
@@ -61,10 +45,10 @@ export class Offcanvas {
 
 	constructor(element: Element, options: OffcanvasOptions = {}) {
 		if (!(element instanceof HTMLDialogElement)) {
-			throw new TypeError('Offcanvas: das Element muss ein <dialog> sein.')
+			throw new TypeError('Offcanvas: the element must be a <dialog>.')
 		}
 		if (instances.has(element)) {
-			throw new Error('Offcanvas: das Element ist bereits initialisiert – erst destroy() aufrufen.')
+			throw new Error('Offcanvas: the element is already initialized, call destroy() first.')
 		}
 
 		this.element = element
@@ -83,7 +67,6 @@ export class Offcanvas {
 
 		this.setState('closed')
 		if (element.open) {
-			// `open` in the markup means non-modal; reopen it as a modal panel.
 			element.close()
 			this.open()
 		}
@@ -114,7 +97,6 @@ export class Offcanvas {
 		this.cancelTransition()
 		this.setState('closing')
 		this.emit('close')
-		// The native `close` event (onClose) finishes the state.
 		this.afterTransition(() => this.element.close())
 	}
 
@@ -123,7 +105,7 @@ export class Offcanvas {
 		else this.open()
 	}
 
-	/** Removes all listeners, closes the dialog without animation and releases the scroll lock. */
+	/** Removes all listeners, closes without animation and releases the scroll lock. */
 	destroy(): void {
 		this.abort.abort()
 		this.cancelTransition()
@@ -154,7 +136,6 @@ export class Offcanvas {
 		this.element.dispatchEvent(new CustomEvent(`${PREFIX}:${NAME}:${type}`, { bubbles: true, detail: { offcanvas: this } }))
 	}
 
-	/** Runs `callback` once the CSS transition of the current state is over (immediately without one). */
 	private afterTransition(callback: () => void): void {
 		const time = transitionTime(this.element)
 		if (time === 0) {
@@ -188,12 +169,9 @@ export class Offcanvas {
 			return
 		}
 
-		// While the modal is open the rest of the page is inert: a click on an area the backdrop leaves
-		// free (--cat-offcanvas-offset, e.g. the header with its burger button) lands on <html>.
 		if (this.isOpen && target && !this.element.contains(target)) this.close()
 	}
 
-	/** A click on the ::backdrop is reported on the dialog itself, outside its box. */
 	private onDialogClick = (event: MouseEvent): void => {
 		if (event.target !== this.element || !this.isOpen) return
 
@@ -203,13 +181,11 @@ export class Offcanvas {
 		if (!inside) this.close()
 	}
 
-	/** Escape: animate instead of the browser's instant close. */
 	private onCancel = (event: Event): void => {
 		event.preventDefault()
 		this.close()
 	}
 
-	/** Also reached when the dialog is closed natively, e.g. by <form method="dialog">. */
 	private onClose = (): void => {
 		this.cancelTransition()
 		if (this.state !== 'closing') this.emit('close')

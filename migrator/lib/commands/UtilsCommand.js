@@ -9,6 +9,7 @@ const UtilsLibrary = require('../services/UtilsLibrary')
 const SCAN_EXTENSIONS = ['.tsx', '.jsx', '.js', '.vue', '.html']
 const CLASS_ATTR_REGEX = /\bclass(?:Name)?\s*=\s*(["'`])((?:(?!\1).)*)\1/g
 const WATCH_DEBOUNCE_MS = 150
+const DEPRECATED_PREFIX = 'u'
 
 class UtilsCommand {
 	constructor() {
@@ -66,6 +67,13 @@ class UtilsCommand {
 			lines.push(`\t--${prefix}-${name}: ${value};`)
 		}
 
+		// One direction only (old → new): an alias in both directions would be a cycle, making both invalid.
+		const aliases = prefix === DEPRECATED_PREFIX ? [] : tokens.filter(({ name }) => name.startsWith('space-'))
+		if (aliases.length > 0) {
+			lines.push('', '\t/* Deprecated aliases, removed in the next major version. */')
+			for (const { name } of aliases) lines.push(`\t--${DEPRECATED_PREFIX}-${name}: var(--${prefix}-${name});`)
+		}
+
 		return `:root {\n${lines.join('\n')}\n}\n`
 	}
 
@@ -90,11 +98,11 @@ class UtilsCommand {
 		for (const [filePath, build] of files) {
 			if (!filePath) continue
 			if (fs.existsSync(filePath)) {
-				console.log(`⏭️  Existiert bereits, bleibt unverändert: ${filePath}`)
+				console.log(`⏭️  Already exists, left unchanged: ${filePath}`)
 				continue
 			}
 			this.fileService.writeFile(filePath, build())
-			if (!this.isDryRun) console.log(`✅ Geschrieben: ${filePath}`)
+			if (!this.isDryRun) console.log(`✅ Written: ${filePath}`)
 		}
 	}
 
@@ -168,26 +176,26 @@ class UtilsCommand {
 
 	runOnce() {
 		const catalog = UtilsLibrary.build()
-		console.log(`🔍 Scanne '${this.targetDir}' nach genutzten Utility-Klassen...`)
+		console.log(`🔍 Scanning '${this.targetDir}' for used utility classes...`)
 		const used = this.scanUsedClasses(catalog)
 
 		if (used.size === 0) {
-			console.log('\n✨ Keine genutzten Utility-Klassen gefunden.')
+			console.log('\n✨ No used utility classes found.')
 			return
 		}
 
-		console.log(`\n🎯 ${used.size} genutzte Klasse(n) gefunden: ${[...used].join(', ')}`)
+		console.log(`\n🎯 Found ${used.size} used class(es): ${[...used].join(', ')}`)
 
 		const output = this.buildOutput(catalog, used)
 		const outputPath = path.resolve(this.config.utilsOutputBase, `${this.config.utilsOutputName}.${this.extension}`)
 
 		this.fileService.writeFile(outputPath, output)
 
-		console.log(`\n✅ Geschrieben: ${outputPath}`)
+		console.log(`\n✅ Written: ${outputPath}`)
 	}
 
 	startWatching() {
-		console.log(`\n👀 Watch-Modus aktiv — beobachte '${this.targetDir}' auf Änderungen... (Strg+C zum Beenden)`)
+		console.log(`\n👀 Watch mode – watching '${this.targetDir}' for changes... (Ctrl+C to stop)`)
 
 		let timeout = null
 		fs.watch(this.targetDir, { recursive: true }, (_eventType, filename) => {
@@ -195,7 +203,7 @@ class UtilsCommand {
 
 			clearTimeout(timeout)
 			timeout = setTimeout(() => {
-				console.log(`\n🔄 Änderung erkannt${filename ? ` (${filename})` : ''}, aktualisiere...\n`)
+				console.log(`\n🔄 Change detected${filename ? ` (${filename})` : ''}, updating...\n`)
 				this.runOnce()
 			}, WATCH_DEBOUNCE_MS)
 		})
@@ -210,7 +218,7 @@ class UtilsCommand {
 		if (this.isWatch) {
 			this.startWatching()
 		} else {
-			console.log(`\n🎉 Importiere die Datei manuell in dein globales Stylesheet.\n`)
+			console.log(`\n🎉 Import the file into your global stylesheet.\n`)
 		}
 	}
 }

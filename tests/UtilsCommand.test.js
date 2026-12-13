@@ -228,7 +228,11 @@ describe('UtilsCommand', () => {
 
 			const [varsPath, vars] = writtenTo('variables.scss')
 			expect(varsPath).toBe(path.resolve('./src/styles/variables.scss'))
-			expect(vars).toBe(':root {\n\t--cat-space-sm: 0.5rem;\n\t--cat-space-md: 1rem;\n\n\t--cat-breakpoint-sm: 40em;\n\t--cat-breakpoint-md: 48em;\n}\n')
+			expect(vars).toBe(
+				':root {\n\t--cat-space-sm: 0.5rem;\n\t--cat-space-md: 1rem;\n\n\t--cat-breakpoint-sm: 40em;\n\t--cat-breakpoint-md: 48em;\n\n' +
+					'\t/* Deprecated aliases, removed in the next major version. */\n' +
+					'\t--u-space-sm: var(--cat-space-sm);\n\t--u-space-md: var(--cat-space-md);\n}\n',
+			)
 
 			const [bpPath, bp] = writtenTo('breakpoints.json')
 			expect(bpPath).toBe(path.resolve('./src/styles/breakpoints.json'))
@@ -277,15 +281,34 @@ describe('UtilsCommand', () => {
 			expect(fs.writeFileSync).not.toHaveBeenCalled()
 		})
 
-		test('generated utilities use componentsPrefix and keep the --u-* fallback', () => {
+		test('generated utilities use componentsPrefix', () => {
 			withConfig({ componentsPrefix: 'ae' })
 			process.argv = ['node', 'cli.js', 'utils']
 			const cmd = new UtilsCommand()
-			const catalog = new Map([['u-row', [{ media: null, decls: 'gap: var(--cat-space-md, var(--u-space-md, 1rem));' }]]])
+			const catalog = new Map([['u-row', [{ media: null, decls: 'gap: var(--cat-space-md, 1rem);' }]]])
 
-			expect(cmd.buildOutput(catalog, new Set(['u-row']))).toBe(
-				'.u-row {\n\tgap: var(--ae-space-md, var(--u-space-md, 1rem));\n}\n',
-			)
+			expect(cmd.buildOutput(catalog, new Set(['u-row']))).toBe('.u-row {\n\tgap: var(--ae-space-md, 1rem);\n}\n')
+		})
+
+		test('the variables file aliases the deprecated --u-space-* names to componentsPrefix, one direction only', () => {
+			withConfig({ componentsPrefix: 'ae' })
+			process.argv = ['node', 'cli.js', 'utils']
+			const vars = new UtilsCommand().buildVariables(FAKE_TOKENS)
+
+			expect(vars).toContain('--u-space-sm: var(--ae-space-sm);')
+			expect(vars).toContain('--u-space-md: var(--ae-space-md);')
+			expect(vars).toContain('--ae-space-md: 1rem;')
+			expect(vars).not.toMatch(/--ae-[\w-]+: var\(--u-/)
+			expect(vars).not.toContain('--u-breakpoint')
+		})
+
+		test('componentsPrefix "u" gets no alias (it would reference itself)', () => {
+			withConfig({ componentsPrefix: 'u' })
+			process.argv = ['node', 'cli.js', 'utils']
+			const vars = new UtilsCommand().buildVariables(FAKE_TOKENS)
+
+			expect(vars).toContain('--u-space-md: 1rem;')
+			expect(vars).not.toContain('var(')
 		})
 
 		test('an invalid componentsPrefix falls back to "cat"', () => {

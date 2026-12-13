@@ -81,6 +81,9 @@ Events als Callback (`{ on: { open, close } }`) oder als bubbelndes DOM-Event
 Mobile-Menü unter dem Header: `--cat-offcanvas-offset` auf die Header-Höhe setzen und
 `data-cat-placement="top"`.
 
+Die Einblend-Animation braucht `@starting-style` (Chromium 117+, Safari 17.5+, Firefox 129+),
+ältere Browser öffnen ohne Animation.
+
 ## Accordion
 
 ```html

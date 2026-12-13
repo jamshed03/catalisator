@@ -216,9 +216,9 @@ Enthält eine gemeinsame Spacing-Skala als CSS Custom Properties, die `container
 }
 ```
 
-Der Import ist optional — jedes Utility-Modul hat einen Fallback-Wert (`var(--cat-space-md, var(--u-space-md, 1rem))`), funktioniert also auch ohne `variables.css`. Importierst du sie aber, kannst du die Werte projektweit überschreiben, indem du `:root` nach dem Import erneut definierst. Mit `catalisator utils` bekommst du stattdessen eine eigene Kopie im Projekt (siehe oben).
+Der Import ist optional — jedes Utility-Modul hat einen Fallback-Wert (`var(--cat-space-md, 1rem)`), funktioniert also auch ohne `variables.css`. Importierst du sie aber, kannst du die Werte projektweit überschreiben, indem du `:root` nach dem Import erneut definierst. Mit `catalisator utils` bekommst du stattdessen eine eigene Kopie im Projekt (siehe oben).
 
-**Umbenennung `--u-*` → `--cat-*`:** Die Variablen hießen früher `--u-space-*`/`--u-breakpoint-*`. Die alten Namen wirken übergangsweise noch eine Version lang als Fallback: Setzt dein Projekt `--u-space-md`, nutzen die Utilities diesen Wert, solange `--cat-space-md` nicht gesetzt ist. Importierst du die neue `variables.css`, ist `--cat-space-md` gesetzt und gewinnt. Benenne eigene Überschreibungen deshalb jetzt um. Die Klassen behalten ihr `u-`-Präfix.
+**Veraltet: `--u-space-*`.** Die Spacing-Variablen hießen früher `--u-space-*`. Eine Version lang definiert `variables.css` die alten Namen noch als Alias auf die neuen (`--u-space-md: var(--cat-space-md)`), damit CSS, das `--u-space-*` **liest**, weiter funktioniert. Danach fällt der Alias weg. Der Alias wirkt nur in diese eine Richtung: **Wer einen Wert überschreibt, setzt den neuen Namen** (`--cat-space-md`, bzw. `--<componentsPrefix>-space-md`). Eine Überschreibung von `--u-space-md` erreicht die Utilities nicht. Die Klassen behalten ihr `u-`-Präfix. Für `--u-breakpoint-*` gibt es keinen Alias.
 
 **Wichtig zu den Breakpoint-Variablen:** CSS Custom Properties funktionieren nicht innerhalb von `@media`-Bedingungen (`@media (min-width: var(--cat-breakpoint-md))` ist ungültig — kein Browser unterstützt das). Die `@media`-Regeln in `container.css` sind deshalb weiterhin mit den literalen `em`-Werten codiert; `--cat-breakpoint-*` dient nur als Referenz, z. B. um dieselben Werte in JavaScript zu lesen (`getComputedStyle(document.documentElement).getPropertyValue('--cat-breakpoint-md')`) und mit `window.matchMedia` synchron zu halten, oder für `calc()`/`clamp()` innerhalb eines Regel-Bodies.
 
@@ -382,7 +382,7 @@ Die Migration (`npx catalisator`) läuft in drei austauschbaren Schritten. Jeder
 
 Der Dateiname ist der Config-Wert: `source: "unocss"` lädt `translators/unocss.js`. Adapter werden nur aus diesen Ordnern geladen, nicht aus dem Projekt. Ein neuer Adapter kommt also als Beitrag (Fork/PR) in Catalisator selbst.
 
-Beim Start prüft Catalisator, ob der Adapter alle Pflicht-Member exportiert. Ein unbekannter Name, eine leere Datei oder ein unvollständiger Adapter bricht mit einer klaren Meldung ab (`"frontend: vue" wird noch nicht unterstützt …`). Die Pflicht-Member stehen in `ADAPTER_INTERFACES` in `migrator/lib/commands/MigrateCommand.js`.
+Beim Start prüft Catalisator, ob der Adapter alle Pflicht-Member exportiert. Ein unbekannter Name, eine leere Datei oder ein unvollständiger Adapter bricht mit einer klaren Meldung ab (`"frontend: vue" is not supported yet …`). Die Pflicht-Member stehen in `ADAPTER_INTERFACES` in `migrator/lib/commands/MigrateCommand.js`.
 
 ### Parser
 

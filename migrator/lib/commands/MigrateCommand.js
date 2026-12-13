@@ -30,7 +30,7 @@ function loadAdapter(kind, name) {
 
 	if (!available.includes(name)) {
 		throw new Error(
-			`Unbekannter Wert "${name}" für "${configKey}" in catalisator.config.json. Verfügbar: ${available.join(', ')}.`,
+			`Unknown value "${name}" for "${configKey}" in catalisator.config.json. Available: ${available.join(', ')}.`,
 		)
 	}
 
@@ -39,11 +39,11 @@ function loadAdapter(kind, name) {
 
 	if (missing.length === ADAPTER_INTERFACES[kind].length) {
 		throw new Error(
-			`"${configKey}: ${name}" wird noch nicht unterstützt (${kind}/${name}.js ist noch nicht implementiert).`,
+			`"${configKey}: ${name}" is not supported yet (${kind}/${name}.js is not implemented).`,
 		)
 	}
 	if (missing.length > 0) {
-		throw new Error(`Adapter ${kind}/${name}.js ist unvollständig, es fehlt: ${missing.join(', ')}.`)
+		throw new Error(`Adapter ${kind}/${name}.js is incomplete, missing: ${missing.join(', ')}.`)
 	}
 
 	return adapter
@@ -107,7 +107,7 @@ class MigrateCommand {
 
 			return { finalMarkup, finalStylesheet }
 		} catch (err) {
-			console.log(`  ⚠️ Info: Konnte Code nicht automatisch formatieren. Speichere Rohversion.`)
+			console.log(`  ⚠️ Info: could not format the code automatically, saving the raw version.`)
 			return { finalMarkup: markup, finalStylesheet: stylesheet }
 		}
 	}
@@ -118,7 +118,7 @@ class MigrateCommand {
 			const matches = this.adapter.input(fileContent)
 			if (matches.length === 0) return null
 
-			console.log(`🚀 Migriere: ${path.basename(task.file)}`)
+			console.log(`🚀 Migrating: ${path.basename(task.file)}`)
 			const migratedData = await this.adapter.migrate(matches)
 			if (migratedData.length === 0) return null
 
@@ -137,10 +137,10 @@ class MigrateCommand {
 			this.fileService.writeFile(task.file, markup)
 			this.fileService.writeFile(stylePath, stylesheet)
 
-			console.log(`✅ Erfolgreich aktualisiert: ${path.basename(task.file)}`)
+			console.log(`✅ Updated: ${path.basename(task.file)}`)
 			return stylePath
 		} catch (err) {
-			console.error(`\n❌ FEHLER bei Datei ${task.file}:`, err.message)
+			console.error(`\n❌ ERROR in file ${task.file}:`, err.message)
 			return null
 		}
 	}
@@ -152,11 +152,11 @@ class MigrateCommand {
 		const tasks = this.scanner.buildTasks(this.targetDir)
 
 		if (tasks.length === 0) {
-			console.log('\n✨ Alles sauber! Keine Dateien zum Migrieren gefunden.')
+			console.log('\n✨ All clean – no files to migrate.')
 			return
 		}
 
-		console.log(`\n🎯 ${tasks.length} Dateien gefunden. Starte parallele Verarbeitung...`)
+		console.log(`\n🎯 Found ${tasks.length} file(s), processing in parallel...`)
 
 		const migrationPromises = tasks.map((task) => this.processTask(task))
 		const results = await Promise.all(migrationPromises)
@@ -164,13 +164,13 @@ class MigrateCommand {
 		const uniqueStyles = [...new Set(results.filter(Boolean))]
 
 		if (uniqueStyles.length > 0) {
-			console.log(`\n🔗 Trage ${uniqueStyles.length} neue Styles in Globals ein...`)
+			console.log(`\n🔗 Adding ${uniqueStyles.length} new stylesheet(s) to the global entry...`)
 			for (const stylePath of uniqueStyles) {
 				this.fileService.updateGlobals(stylePath)
 			}
 		}
 
-		console.log(`\n🎉 Abgeschlossen!\n`)
+		console.log(`\n🎉 Done!\n`)
 	}
 }
 

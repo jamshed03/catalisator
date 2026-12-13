@@ -3,13 +3,12 @@ const fs = require('fs')
 const path = require('path')
 
 /**
- * `catalisator boost` – schreibt die mitgelieferten Claude-Code-Skills nach .claude/skills/ des
- * Projekts (aktuelles Verzeichnis). Unabhängig von anderen Tools: Catalisator verwaltet nur
- * Ordner, die mit "catalisator-" beginnen.
+ * `catalisator boost` – writes the bundled Claude Code skills to the project's .claude/skills/
+ * (current directory). Only folders starting with "catalisator-" are managed.
  *
- * - Skill vorhanden → wird mit dem Stand aus dem Paket überschrieben (bei Gleichheit: nichts).
- * - Ziel ist ein Symlink → bleibt unangetastet (Override des Projekts, z.B. aus .ai/skills/).
- * - "catalisator-*"-Ordner, den das Paket nicht mehr liefert → wird entfernt.
+ * - Skill exists → replaced with the package version (nothing happens if identical).
+ * - Target is a symlink → left alone (a project override, e.g. from .ai/skills/).
+ * - A "catalisator-*" folder the package no longer ships → removed.
  */
 const PREFIX = 'catalisator-'
 const SOURCE_DIR = path.join(__dirname, '../../../resources/catalisator-boost/skills')
@@ -34,14 +33,14 @@ class BoostCommand {
 			const stat = this.lstat(target)
 
 			if (stat && stat.isSymbolicLink()) {
-				console.log(`  ↪ ${label}${name}: Symlink (Override des Projekts) – nicht überschrieben`)
+				console.log(`  ↪ ${label}${name}: symlink (project override) – not overwritten`)
 				continue
 			}
 			if (stat && this.hashDir(target) === this.hashDir(source)) {
 				continue
 			}
 
-			console.log(`  ✓ ${label}${stat ? 'aktualisiert' : 'installiert'} .claude/skills/${name}`)
+			console.log(`  ✓ ${label}${stat ? 'updated' : 'installed'} .claude/skills/${name}`)
 			changes++
 			if (!this.isDryRun) {
 				fs.rmSync(target, { recursive: true, force: true })
@@ -55,17 +54,17 @@ class BoostCommand {
 			const target = path.join(this.targetDir, name)
 			if (this.lstat(target).isSymbolicLink()) continue
 
-			console.log(`  ✗ ${label}entfernt .claude/skills/${name} (liefert Catalisator nicht mehr)`)
+			console.log(`  ✗ ${label}removed .claude/skills/${name} (no longer shipped by Catalisator)`)
 			changes++
 			if (!this.isDryRun) {
 				fs.rmSync(target, { recursive: true, force: true })
 			}
 		}
 
-		console.log(changes === 0 ? '  Alles aktuell.\n' : `\n  ${changes} Änderung(en)${this.isDryRun ? ' (Testlauf, nichts geschrieben)' : ''}.\n`)
+		console.log(changes === 0 ? '  Everything up to date.\n' : `\n  ${changes} change(s)${this.isDryRun ? ' (dry run, nothing written)' : ''}.\n`)
 	}
 
-	/** Skills im Paket: Ordner mit SKILL.md, nur mit Präfix "catalisator-". */
+	/** Skills in the package: folders with a SKILL.md and the "catalisator-" prefix. */
 	packageSkills() {
 		if (!fs.existsSync(SOURCE_DIR)) return []
 
@@ -75,13 +74,13 @@ class BoostCommand {
 			.map((entry) => entry.name)
 			.filter((name) => {
 				if (name.startsWith(PREFIX)) return true
-				console.log(`  ⚠️ Skill "${name}" im Paket ohne Präfix "${PREFIX}" – übersprungen`)
+				console.log(`  ⚠️ Skill "${name}" in the package lacks the "${PREFIX}" prefix – skipped`)
 				return false
 			})
 			.sort()
 	}
 
-	/** Bereits im Projekt liegende "catalisator-*"-Einträge. */
+	/** "catalisator-*" entries already in the project. */
 	installedSkills() {
 		if (!fs.existsSync(this.targetDir)) return []
 
@@ -96,7 +95,7 @@ class BoostCommand {
 		}
 	}
 
-	/** Inhalts-Hash eines Ordners (relative Pfade + Dateiinhalte, sortiert). */
+	/** Content hash of a folder (relative paths + file contents, sorted). */
 	hashDir(dir) {
 		const hash = crypto.createHash('sha256')
 		const walk = (current) => {

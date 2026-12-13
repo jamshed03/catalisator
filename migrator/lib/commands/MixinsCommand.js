@@ -26,7 +26,7 @@ class MixinsCommand {
 		this.config = ConfigService.load(defaultConfig)
 
 		if (!MIXIN_FILES[this.config.mixinsFormat]) {
-			console.log(`  ⚠️ Unbekanntes mixinsFormat "${this.config.mixinsFormat}", verwende "scss".`)
+			console.log(`  ⚠️ Unknown mixinsFormat "${this.config.mixinsFormat}", using "scss".`)
 			this.config.mixinsFormat = 'scss'
 		}
 
@@ -40,7 +40,7 @@ class MixinsCommand {
 		const sourceDir = path.join(__dirname, '../../../', format)
 		const outputBase = path.resolve(this.config.mixinsOutputBase)
 
-		console.log(`📦 Exportiere Mixins im Format "${format}" nach '${this.config.mixinsOutputBase}'...\n`)
+		console.log(`📦 Exporting mixins in "${format}" format to '${this.config.mixinsOutputBase}'...\n`)
 
 		for (const relPath of MIXIN_FILES[format]) {
 			const content = this.fileService.readFile(path.join(sourceDir, relPath))
@@ -52,14 +52,14 @@ class MixinsCommand {
 
 		if (format === 'postcss') {
 			console.log(
-				`\nℹ️  Dieses Format setzt voraus, dass dein eigener PostCSS-Build bereits\n` +
+				`\nℹ️  This format requires your own PostCSS build to register\n` +
 					`   postcss-import, postcss-advanced-variables, postcss-calc, postcss-nested\n` +
-					`   und postcss-functions (mit einer "stripUnit"-Funktion) registriert hat —\n` +
-					`   siehe README.md, Abschnitt "Utils-Bibliothek".`
+					`   and postcss-functions (with a "stripUnit" function) –\n` +
+					`   see README.md, section "Utils-Bibliothek".`
 			)
 		}
 
-		console.log(`\n🎉 Importiere die Mixins manuell in deinem Projekt (z. B. @use '.../mixins/breakpoints' as *;).\n`)
+		console.log(`\n🎉 Import the mixins in your project (e.g. @use '.../mixins/breakpoints' as *;).\n`)
 	}
 }
 

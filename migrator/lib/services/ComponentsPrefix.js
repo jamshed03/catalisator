@@ -8,7 +8,7 @@ function resolve(value) {
 	if (value === undefined || value === null) return DEFAULT
 	if (typeof value === 'string' && PATTERN.test(value)) return value
 
-	console.log(`⚠️ Ungültiges componentsPrefix "${value}" (erlaubt: Kleinbuchstaben, Ziffern, "-"). Nutze "${DEFAULT}".`)
+	console.log(`⚠️ Invalid componentsPrefix "${value}" (allowed: lowercase letters, digits, "-"). Using "${DEFAULT}".`)
 	return DEFAULT
 }
 

@@ -1,17 +1,4 @@
-/*
- * Offcanvas – structure, position and animation. No design: set the custom properties to your
- * own tokens, e.g. on :root or on the dialog.
- *
- *   --cat-offcanvas-size      width (start/end) or height (top/bottom)   min(20rem, 85vw) / auto
- *   --cat-offcanvas-offset    area at the top kept free, e.g. the header height             0px
- *   --cat-offcanvas-padding                                                                  1rem
- *   --cat-offcanvas-bg / --cat-offcanvas-color                                Canvas / CanvasText
- *   --cat-offcanvas-backdrop                                                     rgb(0 0 0 / 0.4)
- *   --cat-offcanvas-duration / --cat-offcanvas-easing                                300ms / ease
- */
-
 [data-cat-offcanvas] {
-	/* reset the <dialog> UA styles */
 	position: fixed;
 	inset: auto;
 	margin: 0;
@@ -39,8 +26,6 @@
 	opacity: 1;
 	transition: opacity var(--cat-offcanvas-duration, 300ms) var(--cat-offcanvas-easing, ease);
 }
-
-/* Placement */
 
 [data-cat-offcanvas][data-cat-placement='start'],
 [data-cat-offcanvas][data-cat-placement='end'] {
@@ -70,12 +55,6 @@
 [data-cat-offcanvas][data-cat-placement='bottom'] {
 	inset-block-end: 0;
 }
-
-/*
- * Hidden position: entering (@starting-style) and leaving (data-cat-state="closing").
- * `top` slides out from under the offset area: the clip-path hides the part that would cover the
- * header, in step with the transform.
- */
 
 [data-cat-offcanvas][data-cat-placement='start'][data-cat-state='closing'] {
 	transform: translateX(-100%);
@@ -121,8 +100,6 @@
 	}
 }
 
-/* RTL: start/end swap sides. Separate rules, so a browser without :dir() keeps the ones above. */
-
 [data-cat-offcanvas][data-cat-placement='start'][data-cat-state='closing']:dir(rtl) {
 	transform: translateX(100%);
 }
@@ -148,7 +125,6 @@
 	}
 }
 
-/* Set on <html> while an offcanvas is open. */
 .cat-scroll-lock {
 	overflow: hidden;
 	scrollbar-gutter: stable;

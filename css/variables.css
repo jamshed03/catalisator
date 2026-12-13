@@ -11,4 +11,12 @@
 	--cat-breakpoint-lg: 64em;
 	--cat-breakpoint-xl: 80em;
 	--cat-breakpoint-2xl: 96em;
+
+	/* Deprecated aliases, removed in the next major version. */
+	--u-space-xs: var(--cat-space-xs);
+	--u-space-sm: var(--cat-space-sm);
+	--u-space-md: var(--cat-space-md);
+	--u-space-lg: var(--cat-space-lg);
+	--u-space-xl: var(--cat-space-xl);
+	--u-space-2xl: var(--cat-space-2xl);
 }

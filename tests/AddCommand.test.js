@@ -43,7 +43,7 @@ describe('AddCommand', () => {
 
 	test('without a name it lists the components and writes nothing', () => {
 		run()
-		expect(logs.join('\n')).toContain('Verfügbare Komponenten: accordion, offcanvas')
+		expect(logs.join('\n')).toContain('Available components: accordion, offcanvas')
 		expect(fs.readdirSync(tmp)).toEqual([])
 	})
 
@@ -96,7 +96,7 @@ describe('AddCommand', () => {
 
 		run('accordion')
 		expect(read(rel)).toContain('200ms')
-		expect(logs.join('\n')).toContain('accordion.css weicht ab')
+		expect(logs.join('\n')).toContain('accordion.css differs')
 
 		logs = []
 		run('accordion', '--diff')
@@ -117,7 +117,7 @@ describe('AddCommand', () => {
 	test('an unknown component sets exit code 1 and writes nothing', () => {
 		run('nope')
 		expect(process.exitCode).toBe(1)
-		expect(logs.join('\n')).toContain('Unbekannte Komponente: nope')
+		expect(logs.join('\n')).toContain('Unknown component: nope')
 		expect(fs.readdirSync(tmp)).toEqual([])
 	})
 

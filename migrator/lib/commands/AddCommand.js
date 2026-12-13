@@ -91,30 +91,30 @@ class AddCommand {
 
 			if (!fs.existsSync(target)) {
 				if (this.isDiff) {
-					console.log(`  + ${file}: fehlt im Projekt`)
+					console.log(`  + ${file}: missing in the project`)
 					continue
 				}
 				this.fileService.writeFile(target, content)
 				written++
-				console.log(`  ✅ ${label}${file} angelegt`)
+				console.log(`  ✅ ${label}${file} created`)
 				continue
 			}
 
 			const existing = fs.readFileSync(target, 'utf8')
 			if (existing === content) {
-				console.log(`  ✓ ${file} ist aktuell`)
+				console.log(`  ✓ ${file} is up to date`)
 				continue
 			}
 
 			if (this.isDiff) {
 				console.log(`  ≠ ${file}:\n`)
-				console.log(LineDiff.unified(existing, content, `${relTarget} (Projekt)`, `catalisator/${name}/${file}`))
+				console.log(LineDiff.unified(existing, content, `${relTarget} (project)`, `catalisator/${name}/${file}`))
 			} else if (this.isForce) {
 				this.fileService.writeFile(target, content)
 				written++
-				console.log(`  ↻ ${label}${file} überschrieben`)
+				console.log(`  ↻ ${label}${file} overwritten`)
 			} else {
-				console.log(`  ⚠️ ${file} weicht ab – nicht überschrieben`)
+				console.log(`  ⚠️ ${file} differs – not overwritten`)
 				pending++
 			}
 		}
@@ -128,14 +128,14 @@ class AddCommand {
 		const available = AddCommand.available()
 
 		if (this.names.length === 0) {
-			console.log(`Verfügbare Komponenten: ${available.join(', ') || '(keine)'}`)
-			console.log(`\nNutzung: npx catalisator add <name> [--diff] [--force] [--dry]\n`)
+			console.log(`Available components: ${available.join(', ') || '(none)'}`)
+			console.log(`\nUsage: npx catalisator add <name> [--diff] [--force] [--dry]\n`)
 			return
 		}
 
 		const unknown = this.names.filter((name) => !available.includes(name))
 		if (unknown.length > 0) {
-			console.error(`❌ Unbekannte Komponente: ${unknown.join(', ')}. Verfügbar: ${available.join(', ')}.\n`)
+			console.error(`❌ Unknown component: ${unknown.join(', ')}. Available: ${available.join(', ')}.\n`)
 			process.exitCode = 1
 			return
 		}
@@ -149,10 +149,10 @@ class AddCommand {
 		}
 
 		if (pending > 0) {
-			console.log(`\nℹ️  Abweichende Dateien gehören dem Projekt. --diff zeigt die Unterschiede, --force überschreibt sie.`)
+			console.log(`\nℹ️  Files that differ belong to the project. --diff shows the differences, --force overwrites them.`)
 		}
 		if (written > 0) {
-			console.log(`\n🎉 Importiere die .css-Datei in dein Stylesheet und initialisiere die Komponente im JS (siehe README, "Komponenten").\n`)
+			console.log(`\n🎉 Import the .css file into your stylesheet and initialize the component in your JS (see README, "Komponenten").\n`)
 		}
 	}
 }

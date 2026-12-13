@@ -19,12 +19,12 @@ class TaskScanner {
 	}
 
 	_scanAutomatically(targetDir) {
-		console.log(`\n🔍 Auto-Scan: Scanne '${targetDir}' nach '${this.config.prefix}'-Klassen...\n`)
+		console.log(`\n🔍 Auto scan: scanning '${targetDir}' for '${this.config.prefix}' classes...\n`)
 		return this._processDirectory(targetDir)
 	}
 
 	_scanFromConfig() {
-		console.log(`\n📋 Manuelle Config-Liste erkannt. Lese Pfade und Regeln...`)
+		console.log(`\n📋 Using the include list from the config...`)
 
 		const isArray = Array.isArray(this.config.include)
 		const entries = isArray ? this.config.include.map((item) => ({ key: item, val: null })) : Object.entries(this.config.include).map(([k, v]) => ({ key: k, val: v }))
@@ -36,7 +36,7 @@ class TaskScanner {
 		const absPath = path.resolve(process.cwd(), key)
 
 		if (!fs.existsSync(absPath)) {
-			console.log(`  ⚠️ Pfad nicht gefunden, überspringe: ${key}`)
+			console.log(`  ⚠️ Path not found, skipping: ${key}`)
 			return []
 		}
 

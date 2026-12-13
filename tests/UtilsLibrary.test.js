@@ -50,6 +50,17 @@ describe('UtilsLibrary', () => {
 		expect(tokens.every(({ name }) => !name.startsWith('-'))).toBe(true)
 	})
 
+	test('css/variables.css aliases every deprecated --u-space-* to its --cat-* name, never the other way round', () => {
+		const fs = require('fs')
+		const path = require('path')
+		const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'variables.css'), 'utf8')
+		const spaces = UtilsLibrary.tokens().filter(({ name }) => name.startsWith('space-'))
+
+		expect(spaces.length).toBeGreaterThan(0)
+		for (const { name } of spaces) expect(css).toContain(`--u-${name}: var(--cat-${name});`)
+		expect(css).not.toMatch(/--cat-[\w-]+:\s*var\(--u-/)
+	})
+
 	test('every custom property used in css/utils is defined in css/variables.css', () => {
 		const fs = require('fs')
 		const path = require('path')

@@ -1,14 +1,3 @@
-/*
- * Accordion – arrow and height animation for <details>. No design: spacing, borders and type
- * belong to the project.
- *
- *   --cat-accordion-icon-size                         0.5em
- *   --cat-accordion-duration / --cat-accordion-easing  300ms / ease
- *
- * The height animation needs ::details-content and interpolate-size (Chromium 131+). Other
- * browsers open and close without animation.
- */
-
 [data-cat-accordion] {
 	interpolate-size: allow-keywords;
 }
@@ -26,7 +15,6 @@
 	display: none;
 }
 
-/* Chevron, pointing down when closed and up when open. */
 [data-cat-accordion] > details > summary::after {
 	content: '';
 	flex: none;
@@ -42,7 +30,6 @@
 	transform: translateY(25%) rotate(225deg);
 }
 
-/* Separate rules: a browser without ::details-content drops only these. */
 [data-cat-accordion] > details::details-content {
 	block-size: 0;
 	overflow: clip;
